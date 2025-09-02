@@ -351,8 +351,6 @@
 @endsection
 
 @section('scripts')
-<!-- responsive tabs -->
-<script src="{{ asset('js/movieTemplate/easyResponsiveTabs.js') }}"></script>
 <script type="text/javascript">
 	$(document).ready(function () {
 		//Horizontal Tab
@@ -371,8 +369,6 @@
 		});
 	});
 </script>
-<!--/theme-change-->
-<script src="{{ asset('js/movieTemplate/owl.carousel.js') }}"></script>
 <!-- script for banner slider-->
 <script>
 	$(document).ready(function () {

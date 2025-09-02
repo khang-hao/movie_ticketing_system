@@ -5,12 +5,14 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Home</title>
+    <title>@yield('title', 'Home')</title>
 
     <link rel="stylesheet" href="{{ asset('css/movieTemplate/style-starter.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link href="//fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,600&display=swap"
         rel="stylesheet">
+
+	@yield('css')
 </head>
 
 <body>
@@ -19,7 +21,7 @@
             <!--/nav-->
             <nav class="navbar navbar-expand-lg navbar-light fill px-lg-0 py-0 px-3">
                 <div class="container">
-                    <h1><a class="navbar-brand" href="index.html"><span class="fa fa-play icon-log"
+                    <h1><a class="navbar-brand" href="/"><span class="fa fa-play icon-log"
                                 aria-hidden="true"></span>
                             MyShowz</a></h1>
                     <!-- if logo is image enable this
@@ -155,7 +157,7 @@
 								<div class="col-md-3 col-sm-6 sub-two-right mt-5">
 									<h6>Information</h6>
 									<ul>
-										<li><a href="index.html">Home</a> </li>
+										<li><a href="/">Home</a> </li>
 										<li><a href="about.html">About</a> </li>
 										<li><a href="#">Tv Series</a> </li>
 										<li><a href="#">Blogs</a> </li>
@@ -243,6 +245,8 @@
     <script src=" {{ asset('js/movieTemplate/jquery-3.3.1.min.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/bootstrap.min.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/theme-change.js') }}"></script>
+    <script src="{{ asset('js/movieTemplate/owl.carousel.js') }}"></script>
+	<script src="{{ asset('js/movieTemplate/easyResponsiveTabs.js') }}"></script>
     @yield('scripts');
 </body>
 
