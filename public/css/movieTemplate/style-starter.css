@@ -14875,7 +14875,7 @@ header.nav-fixed {
 }
 
 .w3l-main-slider .banner-view {
-  background: url(../images/banner1.jpg) no-repeat center;
+  background: url(../../images/movieTemplate/banner1.jpg) no-repeat center;
   background-size: cover;
   min-height: 500px;
   position: relative;
@@ -14906,17 +14906,17 @@ header.nav-fixed {
 }
 
 .w3l-main-slider .banner-top1 {
-  background: url(../images/banner2.jpg) no-repeat center;
+  background: url(../../images/movieTemplate/banner2.jpg) no-repeat center;
   background-size: cover;
 }
 
 .w3l-main-slider .banner-top2 {
-  background: url(../images/banner3.jpg) no-repeat center;
+  background: url(../../images/movieTemplate/banner3.jpg) no-repeat center;
   background-size: cover;
 }
 
 .w3l-main-slider .banner-top3 {
-  background: url(../images/banner4.jpg) no-repeat center;
+  background: url(../../images/movieTemplate/banner4.jpg) no-repeat center;
   background-size: cover;
 }
 
