@@ -18,11 +18,15 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+//for testing
 Route::resource('products', App\Http\Controllers\ProductController::class);
 
 Route::resource('movies', App\Http\Controllers\MovieController::class);
+Route::resource('booking', App\Http\Controllers\BookingController::class);
 Route::get('booking/seat', [BookingController::class, 'seat'])->name('booking.seat');
 
-Route::resource('booking', App\Http\Controllers\BookingController::class);
+//admin part
+Route::view('/admin', 'admin.dashboard')->name('admin.dashboard');
+
 
 require __DIR__ . '/auth.php';
