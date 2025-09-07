@@ -1,7 +1,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow-sm">
     <div class="container-fluid">
         <a class="navbar-brand fw-semibold" href="{{ url('/admin') }}">
-            <i class="bi bi-speedometer2 me-1"></i> Admin
+            <i class="bi bi-film me-1"></i> CineAdmin
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav"
@@ -12,13 +12,14 @@
         <div class="collapse navbar-collapse" id="topNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item"><a class="nav-link {{ request()->is('admin') ? 'active' : '' }}" href="{{ url('/admin') }}">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->is('admin/users*') ? 'active' : '' }}" href="{{ url('/admin/users') }}">Users</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->is('admin/orders*') ? 'active' : '' }}" href="{{ url('/admin/orders') }}">Orders</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->is('admin/reports*') ? 'active' : '' }}" href="{{ url('/admin/reports') }}">Reports</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->is('admin/movies*') ? 'active' : '' }}" href="{{ url('/admin/movies') }}">Movies</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->is('admin/shows*') ? 'active' : '' }}" href="{{ url('/admin/shows') }}">Shows</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->is('admin/seats*') ? 'active' : '' }}" href="{{ url('/admin/seats') }}">Seats</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->is('admin/rewards*') ? 'active' : '' }}" href="{{ url('/admin/rewards') }}">Reward Points</a></li>
             </ul>
 
             <form class="d-flex me-3" role="search" action="{{ url('/admin/search') }}">
-                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search…" aria-label="Search">
+                <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search movies, shows…" aria-label="Search">
                 <button class="btn btn-sm btn-outline-light" type="submit"><i class="bi bi-search"></i></button>
             </form>
 
