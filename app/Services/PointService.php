@@ -14,7 +14,7 @@ class PointService
         //
     }
 
-    public static function log($pointId, $type, $amount, $reason)
+    public static function log($pointId, $amount, $reason)
     {
         // Logic to log point transaction
         PointTransaction::create([

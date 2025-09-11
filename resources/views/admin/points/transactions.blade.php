@@ -4,8 +4,6 @@
 
 @section('content')
     <div class="container py-4">
-        {{-- <pre>{{ json_encode($transactions, JSON_PRETTY_PRINT) }}</pre> --}}
-
         {{-- Breadcrumbs --}}
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb small">
@@ -26,6 +24,12 @@
                 </div>
             </div>
             <div>
+                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#adjustModal"
+                    data-user-id="{{ $point->user->id ?? '' }}" data-point-id="{{ $point->id ?? '' }}"
+                    data-user-name="{{ $point->user->name ?? '' }}" data-user-balance="{{ $point->points }}">
+                    Adjust Points
+                    <i class="bi bi-pencil-square"></i>
+                </button>
                 <a href="{{ route('admin.points') }}" class="btn btn-sm btn-outline-secondary">
                     <i class="bi bi-arrow-left me-1"></i> Back to Points
                 </a>
@@ -92,8 +96,61 @@
             @include('admin.points._transaction_table')
         </div>
     </div>
+
+    {{-- Adjust Modal --}}
+    @include('layouts.adjust-modal');
 @endsection
 
 @push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const adjustForm = document.getElementById('adjust-form');
+
+            if (!adjustForm) return;
+
+            adjustForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const formData = new FormData(adjustForm);
+                const data = {
+                    user_id: formData.get('user_id'),
+                    point_id: formData.get('point_id'),
+                    adjustment: formData.get('adjustment'),
+                    reason: formData.get('reason') || null
+                };
+
+                try {
+                    const response = await fetch("{{ url('/api/points/adjust') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify(data)
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        showNotification(result.message || "Points adjusted successfully.", 'success');
+                        setTimeout(() => location.reload(), 500); // reload after short delay
+                    } else {
+                        if (result.errors) {
+                            const messages = Object.values(result.errors).flat().join('\n');
+                            showNotification("Validation error:\n" + messages, 'error');
+                        } else {
+                            showNotification(result.error || "An unexpected error occurred.", 'error');
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showNotification("Request failed. Please try again.", 'error');
+                }
+            });
+        });
+    </script>
+    <script src="{{ asset('js/adjust-modal.js') }}"></script>
     <script src=" {{ asset('js/pagination.js') }}"></script>
 @endpush

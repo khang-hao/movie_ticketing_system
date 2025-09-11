@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\admin;
+namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PointTransactionController;
@@ -13,40 +13,25 @@ class PointController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $points = Point::with('user')->paginate(10);
+        $input = $request->query('search');
+        $sort_type = $request->query('sort_type') ?? '';
+        $sort = $request->query('sort') ?? ''; 
 
+        $points = Point::with('user');
+
+        if($input) {
+            $points = Point::whereHas('user', function($query) use ($input) {
+                $query->where('name', 'like', "%$input%")
+                      ->orWhere('email', 'like', "%$input%");
+            });
+        }
+        if($sort && $sort_type) {
+            $points = $points->orderBy($sort_type, $sort);
+        }
+        $points = $points->paginate(10)->withQueryString();
         return view('admin.points.index', compact('points'));
-    }
-
-    public function adjust(Request $request) {
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'adjustment' => 'required|integer',
-            'reason' => 'nullable|string|max:255',
-        ]);
-
-        $user = User::find($request->input('user_id'));
-        if (!$user) {
-            return redirect()->back()->withErrors(['user_id' => 'User not found.']);
-        }
-
-        $point = Point::firstOrCreate(
-            ['user_id' => $user->id],
-            ['points' => 0]
-        );
-
-        if($point) {
-            $point->points += $request->input('adjustment');
-            $point->log_reason = 'Admin Changes';
-            $point->save();
-            
-
-            return redirect()->back()->with('success', 'Points adjusted successfully.');
-        } else {
-            return redirect()->back()->withErrors(['error' => 'Failed to adjust points.']);
-        }
     }
 
     /**

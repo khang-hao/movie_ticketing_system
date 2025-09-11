@@ -29,8 +29,7 @@ class PointObserver
             if($pointChange != 0) {
                 PointFacade::log(
                     $point->id,
-                    $pointChange > 0 ? 'addition' : 'deduction',
-                    abs($pointChange),
+                    $pointChange,
                     $reason,
                 );
             }

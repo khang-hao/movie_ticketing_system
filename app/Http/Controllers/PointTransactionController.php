@@ -17,6 +17,9 @@ class PointTransactionController extends Controller
     {
         $point_id = $request->query('point_id');
         $reason = $request->query('reason') ?? null;
+        $sort = $request->query('sort') ?? 'desc';
+        $sort_type = $request->query('sort_type') ?? 'created_at';
+
         $point = Point::with('user')->find($point_id);
 
         if(!$point) {
@@ -26,7 +29,11 @@ class PointTransactionController extends Controller
             ->when($reason, function ($query, $reason) {
                 return $query->where('reason', 'like', '%' . $reason . '%');
             })
-            ->orderByDesc('created_at')
+            ->when($sort_type && $sort, function ($query) use ($sort_type, $sort) {
+                return $query->orderBy($sort_type, $sort);
+            }, function ($query) {
+                return $query->orderByDesc('created_at');
+            })
             ->paginate(10)
             ->withQueryString();
         if ($request->ajax()) {

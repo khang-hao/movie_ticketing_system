@@ -3,7 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\BookingController;
-use App\Http\Controllers\Admin\PointController;
+use App\Http\Controllers\PointController;
 use App\Http\Controllers\PointTransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,7 +45,6 @@ Route::middleware(['auth', 'role:admin'])
             ->name('.points')
             ->group(function () {
                 Route::get('/', [PointController::class, 'index'])->name('');
-                Route::post('/adjust', [PointController::class, 'adjust'])->name('.adjust');
                 Route::get('/transactions', [PointTransactionController::class, 'index'])->name('.transactions');
             });
     });

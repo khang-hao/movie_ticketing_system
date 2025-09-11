@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers\api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Point;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+class PointController extends Controller
+{
+    public function adjust(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'point_id' => 'required|exists:points,id',
+            'adjustment' => 'required|integer',
+            'reason' => 'nullable|string|max:255',
+        ]);
+
+        $user = User::find($validated['user_id']);
+        if (!$user) {
+            return response()->json(['error' => 'User not found.'], 404);
+        }
+
+        $point = Point::where('id', $validated['point_id'])->first();
+
+        if(!$point) {
+            return response()->json(['error' => 'Point record not found.'], 404);
+        }
+
+        if($user->role !== 'admin' && $point->user_id !== $user->id) {
+            return response()->json(['error' => 'Unauthorized action.'], 403);
+        }
+
+        $point->points += $validated['adjustment'];
+        $point->log_reason = $validated['reason'] ?? 'System Changes';
+
+        if ($point->save()) {
+            return response()->json(['message' => 'Points adjusted successfully.', 'points' => $point->points]);
+        } else {
+            return response()->json(['error' => 'Failed to adjust points.'], 500);
+        }
+    }
+}
