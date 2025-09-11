@@ -6,5 +6,22 @@ use Illuminate\Database\Eloquent\Model;
 
 class Point extends Model
 {
-    //
+    protected $table = 'points';
+
+    protected $fillable = [
+        'user_id',
+        'points',
+    ];
+
+    public $log_reason;
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function pointTransactions()
+    {
+        return $this->hasMany(PointTransaction::class);
+    }
 }

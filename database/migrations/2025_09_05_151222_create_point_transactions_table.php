@@ -13,12 +13,9 @@ return new class extends Migration
     {
         Schema::create('point_transactions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users');
             $table->foreignId('point_id')->constrained('points');
-            $table->foreignId('booking_id')->nullable()->constrained('bookings');
-            $table->enum('transaction_type', ['earn', 'redeem']);
             $table->integer('points_changed');
-            $table->dateTime('transaction_date');
+            $table->string('reason')->nullable();
             $table->timestamps();
         });
     }
