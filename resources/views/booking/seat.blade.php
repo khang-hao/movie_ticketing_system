@@ -2,20 +2,15 @@
 <html>
 
 <head>
-    <title>Movie Ticket Booking Widget Flat Responsive Widget</title>
-    <!-- for-mobile-apps -->
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="keywords"
-        content="Movie Ticket Booking Widget Responsive, Login form web template, Sign up Web Templates, Flat Web Templates, Login signup Responsive web template, Smartphone Compatible web template, free webdesigns for Nokia, Samsung, LG, SonyEricsson, Motorola web design" />
+    <title>Seat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="{{ asset('css/movieTemplate/jquery.seat-charts.css') }}">
     <link rel="stylesheet" href="{{ asset('css/movieTemplate/seat-selection.css') }}">
 </head>
 
 <body>
     <div class="content">
-        <h2>Seat Booking</h2>
+        <h2>Seat Booking - {{ \Carbon\Carbon::parse($show->show_time)->format('Y-m-d g:i A') }}</h2>
         <div class="main">
             <div class="demo">
                 <div id="seat-map">
@@ -23,59 +18,97 @@
                 </div>
                 <div class="booking-details">
                     <ul class="book-left">
-                        <li>Movie </li>
-                        <li>Time </li>
+                        <li>Cinema</li>
+                        <li>Movie</li>
+                        <li>Date</li>
+                        <li>Time</li>
                         <li>Tickets</li>
                         <li>Total</li>
                         <li>Selected Seats</li>
                     </ul>
                     <ul class="book-right">
-                        <li>: Commando 3</li>
-                        <li>: April 12, 22:00</li>
+                        <li>: {{ $show->hall->name ?? 'Hall Name' }}</li>
+                        <li>: {{ $show->movie->title ?? 'Movie' }}</li>
+                        <li>: {{ \Carbon\Carbon::parse($show->show_time)->format('Y-m-d') }}</li>
+                        <li>: {{ \Carbon\Carbon::parse($show->show_time)->format('g:i A') }}</li>
                         <li>: <span id="counter">0</span></li>
-                        <li>: <b><i>RS.</i><span id="total">0</span></b></li>
+                        <li>: <b>RM <span id="total">0.00</span></b></li>
+                        <li>: <span id="selected-seats"></span></li>
                     </ul>
                     <div class="clear"></div>
-                    <ul id="selected-seats" class="scrollbar scrollbar1"></ul>
-
-
                     <div id="legend"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src=" {{ asset('js/movieTemplate/jquery-1.9.1.min.js') }}"></script>
-    <script src=" {{ asset('js/movieTemplate/jquery-3.3.1.min.js') }}"></script>
-    <script src=" {{ asset('js/movieTemplate/jquery-1.11.0.min.js') }}"></script>
-    <script src=" {{ asset('js/movieTemplate/jquery.seat-charts.js') }}"></script>
-    <script type="text/javascript">
-        var price = 110; //price
-        $(document).ready(function() {
-            var $cart = $('#selected-seats'), //Sitting Area
-                $counter = $('#counter'), //Votes
-                $total = $('#total'); //Total money
+    <script src="{{ asset('js/movieTemplate/jquery-3.3.1.min.js') }}"></script>
+    <script src="{{ asset('js/movieTemplate/jquery.seat-charts.js') }}"></script>
+    <script src="{{ asset('js/movieTemplate/theme-change-seat-sel.js') }}"></script>
+    <script src="{{ asset('js/movieTemplate/jquery.nicescroll.js') }}"></script>
+    <script src="{{ asset('js/movieTemplate/scripts.js') }}"></script>
 
+    <script>
+        // server-side prepared arrays: map (rows) and sold seat IDs
+        @php
+            // build map: one 'a' per seat so plugin will create a seat node for every position
+            $map = [];
+            foreach ($seats as $row => $rowSeats) {
+                $rowStr = '';
+                foreach ($rowSeats as $seat) {
+                    $rowStr .= 'a';
+                }
+                $map[] = $rowStr;
+            }
+
+            // build sold seat ids in A01 format using seat_row key and seat_number
+            $soldIds = [];
+            foreach ($seats as $row => $rowSeats) {
+                foreach ($rowSeats as $seat) {
+                    if (!$seat->is_available) {
+                        $id = strtoupper($row) . str_pad($seat->seat_number, 2, '0', STR_PAD_LEFT);
+                        $soldIds[] = $id;
+                    }
+                }
+            }
+        @endphp
+
+        var price = {{ $show->price }};
+        var map = {!! json_encode($map) !!};
+        var soldSeats = {!! json_encode($soldIds) !!};
+
+        $(document).ready(function() {
+            var $cart = $('#selected-seats'),
+                $counter = $('#counter'),
+                $total = $('#total');
+
+            // track selected seats as strings like "A01"
+            var selectedSeats = [];
+
+            // initialize seatCharts
             var sc = $('#seat-map').seatCharts({
-                map: [ //Seating chart
-                    'aaaaaaaaaa',
-                    'aaaaaaaaaa',
-                    '__________',
-                    'aaaaaaaa__',
-                    'aaaaaaaaaa',
-                    'aaaaaaaaaa',
-                    'aaaaaaaaaa',
-                    'aaaaaaaaaa',
-                    'aaaaaaaaaa',
-                    '__aaaaaa__'
-                ],
+                map: map,
                 naming: {
-                    top: false,
-                    getLabel: function(character, row, column) {
-                        return column;
+                    top: true,
+                    left: true,
+                    getLabel: function(character, rowValue, columnValue) {
+                        // rowValue is 1..N by default -> convert to 0-based index
+                        var rowIndex = (typeof rowValue === 'number') ? (rowValue - 1) : 0;
+                        var rowLetter = String.fromCharCode(65 + rowIndex); // 0 -> 'A'
+                        var colNum = (typeof columnValue === 'number') ? String(columnValue).padStart(2,
+                            '0') : String(columnValue).padStart(2, '0');
+                        return rowLetter + colNum;
+                    },
+                    getId: function(character, rowValue, columnValue) {
+                        // same as label (keeps id and label consistent)
+                        var rowIndex = (typeof rowValue === 'number') ? (rowValue - 1) : 0;
+                        var rowLetter = String.fromCharCode(65 + rowIndex);
+                        var colNum = (typeof columnValue === 'number') ? String(columnValue).padStart(2,
+                            '0') : String(columnValue).padStart(2, '0');
+                        return rowLetter + colNum;
                     }
                 },
-                legend: { //Definition legend
+                legend: {
                     node: $('#legend'),
                     items: [
                         ['a', 'available', 'Available'],
@@ -83,52 +116,72 @@
                         ['a', 'selected', 'Selected']
                     ]
                 },
-                click: function() { //Click event
-                    if (this.status() == 'available') { //optional seat
-                        $('<li>R-' + (this.settings.row + 1) + '	S-' + this.settings.label + '</li>')
-                            .attr('id', 'cart-item-' + this.settings.id)
-                            .data('seatId', this.settings.id)
-                            .appendTo($cart);
+                click: function() {
+                    // this.settings.id is like "A01"
+                    var seatId = this.settings.id;
 
-                        $counter.text(sc.find('selected').length + 1);
-                        $total.text(recalculateTotal(sc) + price);
-
+                    if (this.status() == 'available') {
+                        // add to selected list
+                        if (selectedSeats.indexOf(seatId) === -1) {
+                            selectedSeats.push(seatId);
+                        }
+                        updateSelectionDisplay();
                         return 'selected';
-                    } else if (this.status() == 'selected') { //Checked
-                        //Update Number
-                        $counter.text(sc.find('selected').length - 1);
-                        //update totalnum
-                        $total.text(recalculateTotal(sc) - price);
-
-                        //Delete reservation
-                        $('#cart-item-' + this.settings.id).remove();
-                        //optional
+                    } else if (this.status() == 'selected') {
+                        // remove from selected list
+                        var idx = selectedSeats.indexOf(seatId);
+                        if (idx !== -1) selectedSeats.splice(idx, 1);
+                        updateSelectionDisplay();
                         return 'available';
-                    } else if (this.status() == 'unavailable') { //sold
-                        return 'unavailable';
                     } else {
                         return this.style();
                     }
                 }
             });
-            //sold seat
-            sc.get(['1_2', '4_4', '4_5', '6_6', '6_7', '8_5', '8_6', '8_7', '8_8', '10_1', '10_2']).status(
-                'unavailable');
 
-        });
-        //sum total money
-        function recalculateTotal(sc) {
-            var total = 0;
-            sc.find('selected').each(function() {
-                total += price;
+            // after creating chart, mark sold seats as unavailable by ID
+            soldSeats.forEach(function(id) {
+                try {
+                    sc.get([id]).status('unavailable');
+                } catch (e) {
+                    // id might not exist if seats are irregular; ignore
+                    console.warn('Could not mark sold seat', id, e);
+                }
             });
 
-            return total;
+            // helper: update selected seats UI, counter and total
+            function updateSelectionDisplay() {
+                // update counter
+                $counter.text(selectedSeats.length);
+
+                // update total: RM and 2 decimals
+                var total = (selectedSeats.length * price);
+                $total.text(total.toFixed(2));
+
+                // update selected seats shown as "A01, A02"
+                $cart.empty();
+                if (selectedSeats.length > 0) {
+                    $('#selected-seats').text(selectedSeats.join(', '));
+                } else {
+                    $('#selected-seats').text('');
+                }
+
+                window.parent.postMessage({
+                    type: 'seatSelection',
+                    seats: selectedSeats,
+                    total: total
+                }, '*');
+            }
+
+            // initialize display in case something preselected
+            updateSelectionDisplay();
+        });
+
+        // not used right now but kept for completeness
+        function recalculateTotal(sc) {
+            return sc.find('selected').length * price;
         }
     </script>
-    <script src=" {{ asset('js/movieTemplate/theme-change-seat-sel.js') }}"></script>
-    <script src=" {{ asset('js/movieTemplate/jquery.nicescroll.js') }}"></script>
-    <script src=" {{ asset('js/movieTemplate/scripts.js') }}"></script>
 </body>
 
 </html>

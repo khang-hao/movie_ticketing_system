@@ -26,9 +26,14 @@ Route::middleware('restrict-admin')->group(function () {
                 Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
             });
 
-        Route::resources(['booking' => BookingController::class]);
+        Route::resource('movies', App\Http\Controllers\MovieController::class);
 
         Route::get('booking/seat', [BookingController::class, 'seat'])->name('booking.seat');
+        Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
+        Route::get('/booking/{booking}/ticket', [BookingController::class, 'ticket'])->name('booking.ticket');
+
+        Route::resource('booking', App\Http\Controllers\BookingController::class);
+
     });
 });
 

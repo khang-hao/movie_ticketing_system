@@ -149,11 +149,66 @@
                             <h3 class="hny-title">Latest Movies</h3>
                         </div>
                         <div class="headerhny-right text-lg-right">
-                            <h4><a class="show-title" href="movies.html">Show all</a></h4>
+                            <h4><a class="show-title" href="{{ route('movies.index') }}">Show all</a></h4>
                         </div>
                     </div>
                 </div>
                 <div class="w3l-populohny-grids">
+
+                    @foreach ($movies as $movie)
+
+                        <div class="item vhny-grid">
+                            <div class="box16 mb-0">
+                                <figure>
+                                    <img class="img-fluid" src="{{ $movie->poster_url }}" alt="{{ $movie->title }}">
+                                </figure>
+                                <a href=".movieModal{{ $movie->id }}" data-toggle="modal">
+                                    <div class="box-content">
+                                        <h3 class="title">{{ $movie->title }}</h3>
+                                        <h4>
+                                            <span class="post">
+                                                <span class="fa fa-clock-o"></span>
+                                                {{ floor($movie->duration / 60) }} Hr {{ $movie->duration % 60 }} Min
+                                            </span>
+                                            <span class="post fa fa-heart text-right"></span>
+                                        </h4>
+                                    </div>
+                                </a>
+
+                                <!-- Modal -->
+                                <div class="modal fade movieModal{{ $movie->id }}" tabindex="-1" role="dialog"
+                                    aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content" id="mymodalcontent">
+                                            <div class="modal-header">
+                                                <h4 class="modal-title">DETAILS</h4>
+                                                <button type="button" class="closebtn" data-dismiss="modal"
+                                                    aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body" id="dynamic-content">
+                                                <img src="{{ $movie->poster_url }}" class="img-fluid modalimg"
+                                                    alt="{{ $movie->title }}" />
+                                                <h3>Language : {{ $movie->language }}</h3>
+                                                <h3>Genre : {{ $movie->genre }}</h3>
+                                                <h3>Rating : {{ $movie->rating }}</h3>
+                                                <h4>About Movie</h4>
+                                                <p>{{ $movie->description }}</p>
+                                            </div>
+                                            <div class="bookbtn">
+                                                <button type="button" class="btn btn-success"
+                                                    onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- modal end -->
+                            </div>
+                        </div>
+
+                    @endforeach
+
                     <div class="item vhny-grid">
                         <div class="box16 mb-0">
                             <figure>
@@ -212,7 +267,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -276,7 +331,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -343,7 +398,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -414,7 +469,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -492,7 +547,7 @@
                                         <div class="bookbtn">
                                             <!-- window.open('ticket-booking.html','_blank'); -->
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -563,7 +618,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -631,7 +686,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -700,7 +755,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -777,7 +832,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -843,7 +898,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -906,7 +961,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -975,7 +1030,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1048,7 +1103,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1115,7 +1170,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1179,7 +1234,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>
@@ -1244,7 +1299,7 @@
                                         </div>
                                         <div class="bookbtn">
                                             <button type="button" class="btn btn-success"
-                                                onclick="location.href='{{ route('booking.index') }}'">Book</button>
+                                                onclick="location.href='{{ route('booking.index', ['movie_id' => $movie->id]) }}'">Book</button>
                                         </div>
                                     </div>
                                 </div>

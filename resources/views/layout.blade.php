@@ -241,7 +241,7 @@
 		</section>
 	</footer>
     </main>
-    <script src=" {{ asset('js/movieTemplate/jquery-1.9.1.min.js') }}"></script>
+    {{-- <script src=" {{ asset('js/movieTemplate/jquery-1.9.1.min.js') }}"></script> --}}
     <script src=" {{ asset('js/movieTemplate/jquery-3.3.1.min.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/bootstrap.min.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/theme-change.js') }}"></script>

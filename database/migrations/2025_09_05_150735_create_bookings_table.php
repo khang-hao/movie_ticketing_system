@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users');
             $table->foreignId('show_id')->constrained('shows');
-            $table->dateTime('booking_time');
             $table->double('total_price', 8, 2);
             $table->enum('status', ['confirmed', 'cancelled', 'pending']);
             $table->timestamps();

@@ -15760,7 +15760,8 @@ button.owl-next {
 
 .w3l-grids .box16 img {
   width: 100%;
-  height: auto;
+  height: 380px;
+  object-fit: cover;
 }
 
 .w3l-grids .box16 .box-content {
