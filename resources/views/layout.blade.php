@@ -6,13 +6,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>@yield('title', 'Home')</title>
-	<link rel="icon" type="image/png" href="{{ asset('images/movieTemplate/fa-play-transparent.ico') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/movieTemplate/fa-play-transparent.ico') }}">
     <link rel="stylesheet" href="{{ asset('css/movieTemplate/style-starter.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link href="//fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,600&display=swap"
         rel="stylesheet">
 
-	@yield('css')
+    @yield('css')
 </head>
 
 <body>
@@ -90,10 +90,39 @@
                         </div>
                         <div class="Login_SignUp" id="login"
                             style="font-size: 2rem ; display: inline-block; position: relative;">
-                            <!-- <li class="nav-item"> -->
-                            <a class="nav-link" href="{{ route("login") }}"><i class="fa fa-user-circle-o"></i></a>
-                            <!-- </li> -->
+
+                            @guest
+                                {{-- If not logged in, show login icon --}}
+                                <a class="nav-link" href="{{ route('login') }}">
+                                    <i class="fa fa-user-circle-o"></i>
+                                </a>
+                            @endguest
+
+                            @auth
+                                {{-- If logged in, show user dropdown --}}
+                                <div class="dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="fa fa-user-circle-o"></i>
+                                        <span class="ml-1" style="font-size: medium;">{{ Auth::user()->name }}</span>
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                                        <a class="dropdown-item" href="{{ route('profile.update') }}">
+                                            <i class="fa fa-user mr-2"></i> Profile
+                                        </a>
+                                        <a class="dropdown-item" href="{{ route('logout') }}"
+                                            onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                            <i class="fa fa-sign-out mr-2"></i> Logout
+                                        </a>
+                                        <form id="logout-form" action="{{ route('logout') }}" method="POST"
+                                            class="d-none">
+                                            @csrf
+                                        </form>
+                                    </div>
+                                </div>
+                            @endauth
                         </div>
+
                     </div>
                     <!-- toggle switch for light and dark theme -->
                     <div class="mobile-position">
@@ -115,138 +144,144 @@
 
         @yield('content')
 
-        	<!-- footer-66 -->
-	<footer class="w3l-footer">
-		<section class="footer-inner-main">
-			<div class="footer-hny-grids py-5">
-				<div class="container py-lg-4">
-					<div class="text-txt">
-						<div class="right-side">
-							<div class="row footer-about">
-								<div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-									<a href="movies.html"><img class="img-fluid" src="{{ asset('images/movieTemplate/banner1.jpg') }}"
-											alt=""></a>
-								</div>
-								<div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-									<a href="movies.html"><img class="img-fluid" src="{{ asset('images/movieTemplate/banner2.jpg') }}"
-											alt=""></a>
-								</div>
-								<div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-									<a href="movies.html"><img class="img-fluid" src="{{ asset('images/movieTemplate/banner3.jpg') }}"
-											alt=""></a>
-								</div>
-								<div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-									<a href="movies.html"><img class="img-fluid" src="{{ asset('images/movieTemplate/banner4.jpg') }}"
-											alt=""></a>
-								</div>
-							</div>
-							<div class="row footer-links">
+        <!-- footer-66 -->
+        <footer class="w3l-footer">
+            <section class="footer-inner-main">
+                <div class="footer-hny-grids py-5">
+                    <div class="container py-lg-4">
+                        <div class="text-txt">
+                            <div class="right-side">
+                                <div class="row footer-about">
+                                    <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
+                                        <a href="movies.html"><img class="img-fluid"
+                                                src="{{ asset('images/movieTemplate/banner1.jpg') }}"
+                                                alt=""></a>
+                                    </div>
+                                    <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
+                                        <a href="movies.html"><img class="img-fluid"
+                                                src="{{ asset('images/movieTemplate/banner2.jpg') }}"
+                                                alt=""></a>
+                                    </div>
+                                    <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
+                                        <a href="movies.html"><img class="img-fluid"
+                                                src="{{ asset('images/movieTemplate/banner3.jpg') }}"
+                                                alt=""></a>
+                                    </div>
+                                    <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
+                                        <a href="movies.html"><img class="img-fluid"
+                                                src="{{ asset('images/movieTemplate/banner4.jpg') }}"
+                                                alt=""></a>
+                                    </div>
+                                </div>
+                                <div class="row footer-links">
 
 
-								<div class="col-md-3 col-sm-6 sub-two-right mt-5">
-									<h6>Movies</h6>
-									<ul>
-										<li><a href="#">Movies</a></li>
-										<li><a href="#">Videos</a></li>
-										<li><a href="#">English Movies</a></li>
-										<li><a href="#">Tailor</a></li>
-										<li><a href="#">Upcoming Movies</a></li>
-										<li><a href="Contact_Us.html">Contact Us</a></li>
-									</ul>
-								</div>
-								<div class="col-md-3 col-sm-6 sub-two-right mt-5">
-									<h6>Information</h6>
-									<ul>
-										<li><a href="/">Home</a> </li>
-										<li><a href="about.html">About</a> </li>
-										<li><a href="#">Tv Series</a> </li>
-										<li><a href="#">Blogs</a> </li>
-										<li><a href="sign_in.html">Login</a></li>
-										<li><a href="Contact_Us.html">Contact</a></li>
-									</ul>
-								</div>
-								<div class="col-md-3 col-sm-6 sub-two-right mt-5">
-									<h6>Locations</h6>
-									<ul>
-										<li><a href="movies.html">Asia</a></li>
-										<li><a href="movies.html">France</a></li>
-										<li><a href="movies.html">Taiwan</a></li>
-										<li><a href="movies.html">United States</a></li>
-										<li><a href="movies.html">Korea</a></li>
-										<li><a href="movies.html">United Kingdom</a></li>
-									</ul>
-								</div>
-								<div class="col-md-3 col-sm-6 sub-two-right mt-5">
-									<h6>Newsletter</h6>
-									<form action="#" class="subscribe mb-3" method="post">
-										<input type="email" name="email" placeholder="Your Email Address" required="">
-										<button><span class="fa fa-envelope-o"></span></button>
-									</form>
-									<p>Enter your email and receive the latest news, updates and special offers from us.
-									</p>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-			</div>
-			<div class="below-section">
-				<div class="container">
-					<div class="copyright-footer">
-						<div class="columns text-lg-left">
-							<p>&copy; 2021 MyShowz. All rights reserved</p>
-					   </div>
+                                    <div class="col-md-3 col-sm-6 sub-two-right mt-5">
+                                        <h6>Movies</h6>
+                                        <ul>
+                                            <li><a href="#">Movies</a></li>
+                                            <li><a href="#">Videos</a></li>
+                                            <li><a href="#">English Movies</a></li>
+                                            <li><a href="#">Tailor</a></li>
+                                            <li><a href="#">Upcoming Movies</a></li>
+                                            <li><a href="Contact_Us.html">Contact Us</a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 sub-two-right mt-5">
+                                        <h6>Information</h6>
+                                        <ul>
+                                            <li><a href="/">Home</a> </li>
+                                            <li><a href="about.html">About</a> </li>
+                                            <li><a href="#">Tv Series</a> </li>
+                                            <li><a href="#">Blogs</a> </li>
+                                            <li><a href="sign_in.html">Login</a></li>
+                                            <li><a href="Contact_Us.html">Contact</a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 sub-two-right mt-5">
+                                        <h6>Locations</h6>
+                                        <ul>
+                                            <li><a href="movies.html">Asia</a></li>
+                                            <li><a href="movies.html">France</a></li>
+                                            <li><a href="movies.html">Taiwan</a></li>
+                                            <li><a href="movies.html">United States</a></li>
+                                            <li><a href="movies.html">Korea</a></li>
+                                            <li><a href="movies.html">United Kingdom</a></li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-3 col-sm-6 sub-two-right mt-5">
+                                        <h6>Newsletter</h6>
+                                        <form action="#" class="subscribe mb-3" method="post">
+                                            <input type="email" name="email" placeholder="Your Email Address"
+                                                required="">
+                                            <button><span class="fa fa-envelope-o"></span></button>
+                                        </form>
+                                        <p>Enter your email and receive the latest news, updates and special offers from
+                                            us.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+                <div class="below-section">
+                    <div class="container">
+                        <div class="copyright-footer">
+                            <div class="columns text-lg-left">
+                                <p>&copy; 2021 MyShowz. All rights reserved</p>
+                            </div>
 
-						<ul class="social text-lg-right">
-							<li><a href="#facebook"><span class="fa fa-facebook" aria-hidden="true"></span></a>
-							</li>
-							<li><a href="#linkedin"><span class="fa fa-linkedin" aria-hidden="true"></span></a>
-							</li>
-							<li><a href="#twitter"><span class="fa fa-twitter" aria-hidden="true"></span></a>
-							</li>
-							<li><a href="#google"><span class="fa fa-google-plus" aria-hidden="true"></span></a>
-							</li>
+                            <ul class="social text-lg-right">
+                                <li><a href="#facebook"><span class="fa fa-facebook" aria-hidden="true"></span></a>
+                                </li>
+                                <li><a href="#linkedin"><span class="fa fa-linkedin" aria-hidden="true"></span></a>
+                                </li>
+                                <li><a href="#twitter"><span class="fa fa-twitter" aria-hidden="true"></span></a>
+                                </li>
+                                <li><a href="#google"><span class="fa fa-google-plus" aria-hidden="true"></span></a>
+                                </li>
 
-						</ul>
-					</div>
-				</div>
-			</div>
-			<!-- move top -->
-			<button onclick="topFunction()" id="movetop" title="Go to top">
-				<span class="fa fa-arrow-up" aria-hidden="true"></span>
-			</button>
-		<script>
-						// When the user scrolls down 20px from the top of the document, show the button
-						window.onscroll = function () {
-							scrollFunction()
-						};
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- move top -->
+                <button onclick="topFunction()" id="movetop" title="Go to top">
+                    <span class="fa fa-arrow-up" aria-hidden="true"></span>
+                </button>
+                <script>
+                    // When the user scrolls down 20px from the top of the document, show the button
+                    window.onscroll = function() {
+                        scrollFunction()
+                    };
 
-						function scrollFunction() {
-							if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
-								document.getElementById("movetop").style.display = "block";
-							} else {
-								document.getElementById("movetop").style.display = "none";
-							}
-						}
+                    function scrollFunction() {
+                        if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                            document.getElementById("movetop").style.display = "block";
+                        } else {
+                            document.getElementById("movetop").style.display = "none";
+                        }
+                    }
 
-						// When the user clicks on the button, scroll to the top of the document
-						function topFunction() {
-							document.body.scrollTop = 0;
-							document.documentElement.scrollTop = 0;
-						}
-		</script>
-			<!-- /move top -->
+                    // When the user clicks on the button, scroll to the top of the document
+                    function topFunction() {
+                        document.body.scrollTop = 0;
+                        document.documentElement.scrollTop = 0;
+                    }
+                </script>
+                <!-- /move top -->
 
-		</section>
-	</footer>
+            </section>
+        </footer>
     </main>
     {{-- <script src=" {{ asset('js/movieTemplate/jquery-1.9.1.min.js') }}"></script> --}}
     <script src=" {{ asset('js/movieTemplate/jquery-3.3.1.min.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/bootstrap.min.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/theme-change.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/owl.carousel.js') }}"></script>
-	<script src="{{ asset('js/movieTemplate/easyResponsiveTabs.js') }}"></script>
+    <script src="{{ asset('js/movieTemplate/easyResponsiveTabs.js') }}"></script>
     @yield('scripts');
 </body>
 
