@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\admin\MovieController as AdminMovieController;
+use App\Http\Controllers\admin\ShowController as AdminShowController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\BookingController;
@@ -26,7 +28,7 @@ Route::middleware('restrict-admin')->group(function () {
                 Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
             });
 
-        Route::resource('movies', App\Http\Controllers\MovieController::class);
+        // Route::resource('movies', App\Http\Controllers\MovieController::class);
 
         Route::get('booking/seat', [BookingController::class, 'seat'])->name('booking.seat');
         Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
@@ -42,8 +44,33 @@ Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin')
     ->group(function () {
-        // Admin Dashboard
+        // Admin Dashboardw 
         Route::view('/', 'admin.dashboard')->name('.dashboard');
+        // Movies
+        Route::prefix('movies')
+            ->name('.movies')
+            ->group(function () {
+                Route::get('', [AdminMovieController::class, 'index'])->name('');
+                Route::get('/create', [AdminMovieController::class, 'create'])->name('.create');
+                Route::post('/', [AdminMovieController::class, 'store'])->name('.store');
+                Route::get('/{id}', [AdminMovieController::class, 'show'])->name('.detail');
+                Route::get('/{id}/edit', [AdminMovieController::class, 'edit'])->name('.edit');
+                Route::put('/{id}', [AdminMovieController::class, 'update'])->name('.update');
+                Route::delete('/{id}', [AdminMovieController::class, 'destroy'])->name('.destroy');
+        });
+
+        // Shows
+        Route::prefix('shows')
+            ->name('.shows')
+            ->group(function () {
+                Route::get('', [AdminShowController::class, 'index'])->name('');
+                Route::get('/create', [AdminShowController::class, 'create'])->name('.create');
+                Route::post('/', [AdminShowController::class, 'store'])->name('.store');
+                Route::get('/{id}', [AdminShowController::class, 'show'])->name('.detail');
+                Route::get('/{id}/edit', [AdminShowController::class, 'edit'])->name('.edit');
+                Route::put('/{id}', [AdminShowController::class, 'update'])->name('.update');
+                Route::delete('/{id}', [AdminShowController::class, 'destroy'])->name('.destroy');
+        });
 
         // Points
         Route::prefix('points')

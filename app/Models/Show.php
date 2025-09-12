@@ -10,7 +10,14 @@ class Show extends Model
         'movie_id',
         'hall_id',
         'show_time',
+        'show_end',
+        'price'
     ];
+
+    protected $casts = [
+    'show_time' => 'datetime',
+    'show_end' => 'datetime',
+];
 
     public function movie()
     {

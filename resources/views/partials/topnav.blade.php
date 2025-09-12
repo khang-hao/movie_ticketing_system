@@ -17,11 +17,11 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.movies.*') ? 'active' : '' }}"
-                       href="{{ route('admin.points') }}">Movies</a>
+                       href="{{ route('admin.movies') }}">Movies</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.shows.*') ? 'active' : '' }}"
-                       href="{{ route('admin.points') }}">Shows</a>
+                       href="{{ route('admin.shows') }}">Shows</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.seats.*') ? 'active' : '' }}"

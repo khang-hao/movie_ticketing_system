@@ -44,8 +44,6 @@ class PointTransactionController extends Controller
         $pointsDeducted = PointTransaction::where('point_id', $point->id)->deductedLast30Days()->sum('points_changed');
 
         return view('admin.points.transactions', compact('transactions', 'point', 'pointsAdded', 'pointsDeducted'));
-
-        return view('admin.points.transactions');
     }
 
 }
