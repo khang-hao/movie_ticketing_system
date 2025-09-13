@@ -48,11 +48,12 @@
                                     <th>ROW</th>
                                     <th>SEAT</th>
                                 </tr>
-                                @foreach ($booking->bookingDetails as $detail)
+                                @foreach ($booking->bookingDetails->sortBy(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT)) as $detail)
                                     <tr>
                                         <td class="bigger">Hall {{ $booking->show->hall->id }}</td>
                                         <td class="bigger">{{ $detail->seat->seat_row }}</td>
-                                        <td class="bigger">{{ $detail->seat->seat_number }}</td>
+                                        <td class="bigger">{{ str_pad($detail->seat->seat_number, 2, '0', STR_PAD_LEFT) }}
+                                        </td>
                                     </tr>
                                 @endforeach
                             </table>
