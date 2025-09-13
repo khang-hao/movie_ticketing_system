@@ -8,7 +8,7 @@
         <nav id="breadcrumbs" class="breadcrumbs">
             <div class="container page-wrapper">
                 <a href="{{ route('movies.index') }}">Home</a> » <span class="breadcrumb_last"
-                    aria-current="page"><Marquee></Marquee>Movies</span>
+                    aria-current="page">Movies</span>
             </div>
         </nav>
     </div>

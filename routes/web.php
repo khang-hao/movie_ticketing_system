@@ -88,12 +88,13 @@ Route::middleware(['auth', 'role:admin'])
             });
 
         // Bookings
-        // Route::prefix('bookings')
-        //     ->name('.bookings')
-        //     ->group(function () {
-        //         Route::get('/', [AdminBookingController::class, 'index'])->name('');
-        //         Route::get('/{id}', [AdminBookingController::class, 'show'])->name('.detail');
-        //     });
+        Route::prefix('bookings')
+            ->name('.bookings')
+            ->group(function () {
+                Route::get('/', [AdminBookingController::class, 'index'])->name('');
+                Route::get('/{id}', [AdminBookingController::class, 'show'])->name('.detail');
+            });
+
         Route::prefix('discounts')->name('.discounts')->group(function () {
             Route::get('/',               [DiscountController::class, 'index'])->name('');
             Route::get('/create',         [DiscountController::class, 'create'])->name('.create');
@@ -105,20 +106,20 @@ Route::middleware(['auth', 'role:admin'])
         });
     });
 
-        // ---------------- Rewards (user) ----------------
-        Route::get('/rewards/catalog', [RewardClaimController::class, 'catalog'])
-            ->name('rewards.catalog');
+// ---------------- Rewards (user) ----------------
+Route::get('/rewards/catalog', [RewardClaimController::class, 'catalog'])
+    ->name('rewards.catalog');
 
-        // Claim MUST require auth (and optional 'verified' if you want)
-        Route::middleware(['auth', 'verified'])->group(function () {
-            Route::post('/rewards/claim/{discount}', [RewardClaimController::class, 'claim'])
-                ->name('rewards.claim');
-        });
+// Claim MUST require auth (and optional 'verified' if you want)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('/rewards/claim/{discount}', [RewardClaimController::class, 'claim'])
+        ->name('rewards.claim');
+});
 
-        Route::middleware(['auth'])->group(function () {
-            Route::get('/rewards/mine', [\App\Http\Controllers\RewardClaimController::class, 'mine'])
-                ->name('rewards.mine');
-        });
+Route::middleware(['auth'])->group(function () {
+    Route::get('/rewards/mine', [\App\Http\Controllers\RewardClaimController::class, 'mine'])
+        ->name('rewards.mine');
+});
 
 
 require __DIR__ . '/auth.php';

@@ -1,5 +1,4 @@
 -- INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES
--- (1, 'user1', 'user1@student.tarc.edu.my', NULL, '$2y$12$cQDyOnfebaoQJrUQPsurte3k94PZ/BszdkIVkSQOeyPJ25.BhBHPS', NULL, '2025-08-31 15:00:00', '2025-08-31 15:00:00'),
 -- (2, 'user2', 'user2@student.tarc.edu.my', NULL, '$2y$12$cQDyOnfebaoQJrUQPsurte3k94PZ/BszdkIVkSQOeyPJ25.BhBHPS', NULL, '2025-08-31 15:00:00', '2025-08-31 15:00:00'),
 -- (3, 'user3', 'user3@student.tarc.edu.my', NULL, '$2y$12$cQDyOnfebaoQJrUQPsurte3k94PZ/BszdkIVkSQOeyPJ25.BhBHPS', NULL, '2025-08-31 15:01:00', '2025-08-31 15:01:00'),
 -- (4, 'user4', 'user4@student.tarc.edu.my', NULL, '$2y$12$cQDyOnfebaoQJrUQPsurte3k94PZ/BszdkIVkSQOeyPJ25.BhBHPS', NULL, '2025-08-31 15:02:00', '2025-08-31 15:02:00'),

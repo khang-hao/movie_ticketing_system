@@ -37,6 +37,10 @@
                         Discounts
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}"
+                       href="{{ route('admin.bookings') }}">Bookings</a>
+                </li>
             </ul>
 
             {{-- Search --}}
