@@ -5,7 +5,7 @@
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav"
-                aria-controls="topNav" aria-expanded="false" aria-label="Toggle navigation">
+            aria-controls="topNav" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -13,7 +13,7 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
-                       href="{{ route('admin.dashboard') }}">Dashboard</a>
+                        href="{{ route('admin.dashboard') }}">Dashboard</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.movies.*') ? 'active' : '' }}"
@@ -25,18 +25,24 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.seats.*') ? 'active' : '' }}"
-                       href="{{ route('admin.points') }}">Seats</a>
+                        href="{{ route('admin.points') }}">Seats</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.points.*') ? 'active' : '' }}"
-                       href="{{ route('admin.points') }}">Points</a>
+                        href="{{ route('admin.points') }}">Points</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.discounts*') ? 'active' : '' }}"
+                        href="{{ route('admin.discounts') }}">
+                        Discounts
+                    </a>
                 </li>
             </ul>
 
             {{-- Search --}}
             <form class="d-flex me-3" role="search" action="" method="GET">
                 <input class="form-control form-control-sm me-2" type="search" name="q"
-                       placeholder="Search movies, shows…" aria-label="Search">
+                    placeholder="Search movies, shows…" aria-label="Search">
                 <button class="btn btn-sm btn-outline-light" type="submit">
                     <i class="bi bi-search"></i>
                 </button>
@@ -46,8 +52,9 @@
             <ul class="navbar-nav">
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
-                       data-bs-toggle="dropdown" aria-expanded="false">
-                        <img src="https://i.pravatar.cc/32" class="rounded-circle me-2" width="28" height="28" alt="avatar">
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="https://i.pravatar.cc/32" class="rounded-circle me-2" width="28" height="28"
+                            alt="avatar">
                         <span>Admin</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
@@ -61,7 +68,9 @@
                                 <i class="bi bi-gear me-2"></i>Settings
                             </a>
                         </li>
-                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
                         <li>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

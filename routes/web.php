@@ -3,12 +3,17 @@
 use App\Http\Controllers\Admin\MovieController as AdminMovieController;
 use App\Http\Controllers\Admin\ShowController as AdminShowController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\DiscountController;
+use App\Http\Controllers\RewardClaimController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PointController;
 use App\Http\Controllers\PointTransactionController;
 use Illuminate\Support\Facades\Route;
+
+use App\Models\Point;
+use App\Models\DiscountCode;
 
 Route::middleware('restrict-admin')->group(function () {
     //public
@@ -83,12 +88,37 @@ Route::middleware(['auth', 'role:admin'])
             });
 
         // Bookings
-        Route::prefix('bookings')
-            ->name('.bookings')
-            ->group(function () {
-                Route::get('/', [AdminBookingController::class, 'index'])->name('');
-                Route::get('/{id}', [AdminBookingController::class, 'show'])->name('.detail');
-            });
+        // Route::prefix('bookings')
+        //     ->name('.bookings')
+        //     ->group(function () {
+        //         Route::get('/', [AdminBookingController::class, 'index'])->name('');
+        //         Route::get('/{id}', [AdminBookingController::class, 'show'])->name('.detail');
+        //     });
+        Route::prefix('discounts')->name('.discounts')->group(function () {
+            Route::get('/',               [DiscountController::class, 'index'])->name('');
+            Route::get('/create',         [DiscountController::class, 'create'])->name('.create');
+            Route::post('/',              [DiscountController::class, 'store'])->name('.store');
+            Route::get('/{discount}',     [DiscountController::class, 'show'])->name('.show');
+            Route::get('/{discount}/edit', [DiscountController::class, 'edit'])->name('.edit');
+            Route::put('/{discount}',     [DiscountController::class, 'update'])->name('.update');
+            Route::delete('/{discount}',  [DiscountController::class, 'destroy'])->name('.destroy');
+        });
     });
+
+        // ---------------- Rewards (user) ----------------
+        Route::get('/rewards/catalog', [RewardClaimController::class, 'catalog'])
+            ->name('rewards.catalog');
+
+        // Claim MUST require auth (and optional 'verified' if you want)
+        Route::middleware(['auth', 'verified'])->group(function () {
+            Route::post('/rewards/claim/{discount}', [RewardClaimController::class, 'claim'])
+                ->name('rewards.claim');
+        });
+
+        Route::middleware(['auth'])->group(function () {
+            Route::get('/rewards/mine', [\App\Http\Controllers\RewardClaimController::class, 'mine'])
+                ->name('rewards.mine');
+        });
+
 
 require __DIR__ . '/auth.php';
