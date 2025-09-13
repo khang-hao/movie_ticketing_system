@@ -14,6 +14,8 @@ class Point extends Model
     ];
 
     public $log_reason;
+    public $log_from_type;
+    public $log_from_id;
 
     public function user()
     {

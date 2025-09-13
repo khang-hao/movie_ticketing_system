@@ -5,10 +5,37 @@ namespace App\Http\Controllers\api;
 use App\Http\Controllers\Controller;
 use App\Models\Point;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
 class PointController extends Controller
 {
+    public function get($id)
+    {
+        $point = Point::where('user_id', $id)->first();
+
+        if (!$point) {
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Point not found',
+                ],
+                404,
+            );
+        }
+
+        return response()->json(
+            [
+                'success' => true,
+                'data' => [
+                    'id' => $point->id,
+                    'points' => $point->points,
+                ],
+            ],
+            200,
+        );
+    }
+
     public function adjust(Request $request)
     {
         $validated = $request->validate([
@@ -25,11 +52,11 @@ class PointController extends Controller
 
         $point = Point::where('id', $validated['point_id'])->first();
 
-        if(!$point) {
+        if (!$point) {
             return response()->json(['error' => 'Point record not found.'], 404);
         }
 
-        if($user->role !== 'admin' && $point->user_id !== $user->id) {
+        if ($user->role !== 'admin' && $point->user_id !== $user->id) {
             return response()->json(['error' => 'Unauthorized action.'], 403);
         }
 

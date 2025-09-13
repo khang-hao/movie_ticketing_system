@@ -20,14 +20,12 @@ class RewardClaimController extends Controller
     public function catalog(Request $request)
     {
         $user = Auth::user();
-        $userPoints = $user
-            ? (Point::where('user_id', $user->id)->value('points') ?? 0)
-            : 0;
+        $userPoints = $user ? Point::where('user_id', $user->id)->value('points') ?? 0 : 0;
 
         $discounts = $this->discounts->paginateForCatalog($request->q);
 
         return view('rewards.catalog', [
-            'discounts'  => $discounts,
+            'discounts' => $discounts,
             'userPoints' => $userPoints,
         ]);
     }
@@ -36,7 +34,11 @@ class RewardClaimController extends Controller
     {
         $user = Auth::user();
         if (!$user) {
-            return redirect()->route('login')->withErrors(['error' => 'You must be logged in to redeem.']);
+            return redirect()
+                ->route('login')
+                ->withErrors([
+                    'error' => 'You must be logged in to redeem.',
+                ]);
         }
 
         try {
@@ -57,12 +59,16 @@ class RewardClaimController extends Controller
                     throw new \RuntimeException('This voucher is not currently redeemable.');
                 }
 
-                $cost = (int)($discount->redeem_cost ?? 0);
+                $cost = (int) ($discount->redeem_cost ?? 0);
                 if ($point->points < $cost) {
                     throw new \RuntimeException('Not enough points.');
                 }
 
-                // Deduct points and increment usage
+                // Deduct points & increment usage
+                $point->log_reason = 'Redeem Voucher';
+                $point->log_from_id = $discount->id;
+                $point->log_from_type = 'discount';
+
                 $point->decrement('points', $cost);
                 $this->discounts->incrementUsedCount($discount, 1);
 

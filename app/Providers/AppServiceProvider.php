@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\Point;
 use App\Observers\PointObserver;
-use App\Services\PointService;
 use Illuminate\Support\ServiceProvider;
 
 // Add repository imports
@@ -20,11 +19,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Existing singleton
-        $this->app->singleton('point', function ($app) {
-            return new PointService();
-        });
-
         // Repository bindings
         $this->app->bind(DiscountRepositoryInterface::class, EloquentDiscountRepository::class);
         $this->app->bind(UserVoucherRepositoryInterface::class, EloquentUserVoucherRepository::class);

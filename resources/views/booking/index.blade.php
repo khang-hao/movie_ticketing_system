@@ -115,47 +115,82 @@
                         </fieldset>
 
                         <fieldset>
-                            <h2>Booking Summary</h2>
-                            <div id="summary-div">
-                                <table class="info-table ticket-table">
-                                    <tr>
-                                        <th>Movie</th>
-                                        <td id="summary-movie">{{ $movie->title ?? '' }}</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Hall</th>
-                                        <td id="summary-hall"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Showtime</th>
-                                        <td id="summary-showtime"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Seats</th>
-                                        <td id="summary-seats"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Subtotal</th>
-                                        <td id="summary-subtotal" style="text-align: right; padding-right: 17%"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Discount</th>
-                                        <td id="summary-discount" style="text-align: right; padding-right: 17%">– (to be
-                                            added later)</td>
-                                    </tr>
-                                    <tr>
-                                        <th>Processing Fee</th>
-                                        <td id="summary-fee" style="text-align: right; padding-right: 17%"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Total Amount</th>
-                                        <td id="summary-total" style="text-align: right; padding-right: 17%"></td>
-                                    </tr>
-                                </table>
+                            <h2 class="mb-4 text-center fw-bold text-primary">Booking Summary</h2>
 
-                                <h3>Payment Method</h3>
-                                <label>
-                                    <input type="radio" name="payment_method" value="credit_card" checked>
+                            <div class="card shadow-sm border-0 mx-auto" style="max-width: 600px;">
+                                <div class="card-body p-4">
+                                    <table class="table table-borderless mb-0">
+                                        <tbody>
+                                            <tr>
+                                                <th class="text-muted">Movie</th>
+                                                <td class="text-end fw-semibold" id="summary-movie">
+                                                    {{ $movie->title ?? '' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Hall</th>
+                                                <td class="text-end" id="summary-hall"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Showtime</th>
+                                                <td class="text-end" id="summary-showtime"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Seats</th>
+                                                <td class="text-end" id="summary-seats"></td>
+                                            </tr>
+                                            <tr class="border-top">
+                                                <th class="text-muted">Subtotal</th>
+                                                <td class="text-end" id="summary-subtotal"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Discount</th>
+                                                <td class="text-end" id="summary-discount">– 0.00</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Processing Fee</th>
+                                                <td class="text-end" id="summary-fee"></td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted align-middle">Redeem Points</th>
+                                                <td class="text-end">
+                                                    <div class="d-flex justify-content-end align-items-center gap-2">
+                                                        <!-- Input + unit -->
+                                                        <div class="input-group input-group-sm" style="max-width: 140px;">
+                                                            <input type="number" id="redeem-points" name="point_used"min="0"
+                                                                class="form-control text-end" placeholder="0">
+                                                            <span class="input-group-text">pts</span>
+                                                        </div>
+
+                                                        <!-- User balance -->
+                                                        <span id="user-points" class="badge bg-secondary">0 pts</span>
+                                                    </div>
+
+                                                    <!-- RM value shown below -->
+                                                    <small class="text-muted d-block mt-1">= RM <span
+                                                            id="redeem-value">0.00</span></small>
+                                                </td>
+                                            </tr>
+
+                                            <tr class="border-top">
+                                                <th class="fw-bold fs-5">Total Amount</th>
+                                                <td class="text-end fw-bold fs-5 text-primary" id="summary-total">RM 0.00
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th class="text-muted">Expected Points Earned</th>
+                                                <td class="text-end"><span id="summary-earned"
+                                                        class="badge bg-success">0</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-4">
+                                <h5 class="fw-semibold mb-3">Payment Method</h5>
+                                <label class="d-inline-flex align-items-center">
+                                    <input type="radio" name="payment_method" value="credit_card" checked
+                                        class="me-2">
                                     Credit Card
                                 </label>
                             </div>
@@ -249,7 +284,8 @@
                                 </div>
                             </div>
 
-                            <input type="submit" class="next-step pay-btn" id="confirm-pay-btn" value="Confirm Payment" disabled />
+                            <input type="submit" class="next-step pay-btn" id="confirm-pay-btn" value="Confirm Payment"
+                                disabled />
                             <input type="button" name="previous-step" class="previous-step cancel-pay-btn"
                                 value="Cancel Payment" onclick="backToSummary()" />
                         </fieldset>
@@ -262,6 +298,43 @@
 
 @section('scripts')
     <script>
+        @php
+            $user = Auth::user()->id;
+        @endphp
+        availablePoints = 0;
+        async function fetchUserPoints() {
+            try {
+                const response = await fetch("api/points/{{ $user }}", {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                availablePoints = data?.data?.points || 0;
+
+                // Update badge
+                document.getElementById("user-points").textContent = availablePoints + " pts";
+
+                // Set max for input
+                const redeemInput = document.getElementById("redeem-points");
+                redeemInput.max = availablePoints;
+
+                // Prevent user from typing > max
+                redeemInput.addEventListener("input", function() {
+                    if (parseInt(this.value) > availablePoints) {
+                        this.value = availablePoints;
+                    }
+                });
+            } catch (error) {
+                console.error("Error fetching points:", error);
+            }
+        }
+
+        // Call on page load
+        document.addEventListener("DOMContentLoaded", fetchUserPoints);
+
         let selectedTimeBtn = null;
 
         document.getElementById('form').addEventListener('submit', function(e) {
@@ -376,18 +449,17 @@
             const expyear = document.getElementById('expyear');
             const cvv = document.getElementById('cvv');
             const confirmBtn = document.getElementById('confirm-pay-btn');
-
             function validatePaymentFields() {
                 const isValid = cname.value.trim() !== "" &&
                     ccnum.value.trim() !== "" &&
                     expmonth.value.trim() !== "" &&
                     expyear.value.trim() !== "" &&
                     cvv.value.trim() !== "";
-                    // cname.value.trim() !== "" &&
-                    // ccnum.value.trim().match(/^\d{13,19}$/) && // 13–19 digit card number
-                    // expmonth.value.trim().match(/^(0[1-9]|1[0-2])$/) && // 01–12
-                    // expyear.value.trim().match(/^\d{4}$/) &&
-                    // cvv.value.trim().match(/^\d{3,4}$/);
+                // cname.value.trim() !== "" &&
+                // ccnum.value.trim().match(/^\d{13,19}$/) && // 13–19 digit card number
+                // expmonth.value.trim().match(/^(0[1-9]|1[0-2])$/) && // 01–12
+                // expyear.value.trim().match(/^\d{4}$/) &&
+                // cvv.value.trim().match(/^\d{3,4}$/);
 
                 confirmBtn.disabled = !isValid;
             }
@@ -417,6 +489,47 @@
             }
         });
 
+        let redeemedPoints = 0;
+        const redeemInput = document.getElementById('redeem-points');
+        const redeemValue = document.getElementById('redeem-value');
+        const earnedDisplay = document.getElementById('summary-earned');
+
+        redeemInput.addEventListener('input', updateTotals);
+
+        function updateTotals() {
+            const subtotal = bookingTotal;
+            const fee = selectedSeats.length * 2.50;
+            const discount = 0;
+
+            // calculate redemption
+            redeemedPoints = parseInt(redeemInput.value) || 0;
+
+            if(redeemedPoints > availablePoints) {
+                redeemedPoints = availablePoints;
+                redeemInput.innerText = availablePoints;
+            }
+
+            const redeemRM = redeemedPoints / 100;
+            redeemValue.innerText = redeemRM.toFixed(2);
+
+            // recalc total
+            const total = Math.max(0, subtotal - discount + fee - redeemRM);
+
+            // expected earned points (1 RM = 1 point, only on amount paid)
+            const earnedPoints = Math.floor(total);
+
+            // update UI
+            document.getElementById('summary-subtotal').innerText = subtotal.toFixed(2);
+            document.getElementById('summary-discount').innerText = "- " + discount.toFixed(2);
+            document.getElementById('summary-fee').innerText = fee.toFixed(2);
+            document.getElementById('summary-total').innerText = "RM " + total.toFixed(2);
+            earnedDisplay.innerText = earnedPoints;
+            // hidden inputs for form submission
+            document.getElementById('total_price_input').value = total.toFixed(2);
+            document.getElementById('selected_seats_input').value = selectedSeats.join(',');
+            // optionally send redeemedPoints too
+        }
+
         function goToSummary() {
             if (!selectedSeats || selectedSeats.length === 0) {
                 alert("Please select at least one seat before proceeding.");
@@ -444,12 +557,15 @@
             document.getElementById('selected_seats_input').value = selectedSeats.join(',');
             document.getElementById('total_price_input').value = total.toFixed(2);
 
+            updateTotals();
+
             // Move to summary page
             document.querySelector('fieldset:nth-of-type(3)').style.display = 'block';
             document.querySelector('fieldset:nth-of-type(3)').style.opacity = '1';
             document.querySelector('fieldset:nth-of-type(2)').style.display = 'none';
             document.querySelector('fieldset:nth-of-type(2)').style.opacity = '0';
         }
+
 
         function backToSummary() {
             document.querySelector('fieldset:nth-of-type(3)').style.display = 'block';
@@ -486,7 +602,10 @@
             document.getElementById('cvv').value = '';
         }
     </script>
-
+    <script>
+        document.getElementById("site-header").style.display = "none";
+        document.getElementById("site-footer").style.display = "none";
+    </script>
 
     <script src="https://npmcdn.com/flickity@2/dist/flickity.pkgd.js"></script>
     <script type="text/javascript" src='https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js'>

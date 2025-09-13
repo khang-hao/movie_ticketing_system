@@ -11,6 +11,8 @@ class PointTransaction extends Model
     protected $fillable = [
         'point_id',
         'points_changed',
+        'from_type',
+        'from_id',
         'reason',
     ];
 
