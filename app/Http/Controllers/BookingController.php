@@ -17,23 +17,17 @@ use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $movie_id = $request->movie_id;
         $movie = Movie::findOrFail($movie_id);
 
-        // Get all shows for this movie
         $shows = Show::where('movie_id', $movie_id)->get();
 
-        // Filter: remove shows before today (yesterday or older)
         $today = Carbon::today();
         $shows = $shows->filter(function ($show) use ($today) {
             $showDate = Carbon::parse($show->show_time)->startOfDay();
 
-            // Keep if show date is today or later
             return $showDate->gte($today);
         });
 
@@ -42,7 +36,6 @@ class BookingController extends Controller
 
     public function seat(Request $request)
     {
-        // Expect ?show_id=123
         $show_id = $request->show_id;
         $show = Show::findOrFail($show_id);
 
@@ -51,7 +44,6 @@ class BookingController extends Controller
         // seats grouped by row (same structure you already use)
         $seats = Seat::where('hall_id', $hall->id)->orderBy('seat_row')->orderBy('seat_number')->get()->groupBy('seat_row');
 
-        // Get booked seat IDs for this particular show (only confirmed bookings)
         $bookedSeatIds = BookingDetail::whereHas('booking', function ($q) use ($show) {
             $q->where('show_id', $show->id)->where('status', 'confirmed');
         })
@@ -59,7 +51,6 @@ class BookingController extends Controller
             ->unique()
             ->toArray();
 
-        // Convert booked seat model IDs into labels like "A01"
         $soldIds = [];
         if (!empty($bookedSeatIds)) {
             $bookedSeats = Seat::whereIn('id', $bookedSeatIds)->get();
@@ -70,7 +61,6 @@ class BookingController extends Controller
             $soldIds = array_values(array_unique($soldIds));
         }
 
-        // pass $soldIds to blade — seat.blade.php will use this to mark unavailable seats
         return view('booking.seat', compact('show', 'hall', 'seats', 'soldIds'));
     }
 
@@ -84,7 +74,6 @@ class BookingController extends Controller
             'show_id' => 'required|integer',
             'point_used' => 'integer',
         ]);
-        // normalize and split seat labels
         $rawLabels = array_filter(array_map('trim', explode(',', $request->selected_seats)));
         $seatLabels = array_map(function ($s) {
             return strtoupper(str_replace(' ', '', $s));
@@ -108,9 +97,8 @@ class BookingController extends Controller
 
         DB::beginTransaction();
         try {
-            // resolve seat model IDs for every label and validate labels
             $seatIds = [];
-            $labelToSeatId = []; // helpful for error messages
+            $labelToSeatId = [];
             foreach ($seatLabels as $label) {
                 if (!preg_match('/^([A-Z]+)(\d+)$/i', $label, $m)) {
                     throw new \Exception("Invalid seat label: {$label}");
@@ -132,14 +120,12 @@ class BookingController extends Controller
                 $labelToSeatId[$label] = $seatModel->id;
             }
 
-            // dedupe seat ids (in case the client sent duplicates)
             $seatIds = array_values(array_unique($seatIds));
             $seatCount = count($seatIds);
             if ($seatCount === 0) {
                 throw new \Exception('No valid seats to book.');
             }
 
-            // check if any of these seats are already booked for this show (confirmed bookings)
             $conflictingSeatIds = BookingDetail::whereIn('seat_id', $seatIds)
                 ->whereHas('booking', function ($q) use ($show) {
                     $q->where('show_id', $show->id)->where('status', 'confirmed');
@@ -149,7 +135,6 @@ class BookingController extends Controller
                 ->toArray();
 
             if (!empty($conflictingSeatIds)) {
-                // map back to labels for a friendly error message
                 $conflictingLabels = [];
                 foreach ($labelToSeatId as $lbl => $sid) {
                     if (in_array($sid, $conflictingSeatIds)) {
@@ -186,13 +171,12 @@ class BookingController extends Controller
                 ]);
             }
 
-            // record payment
             Payment::create([
                 'booking_id' => $booking->id,
                 'payment_method' => $request->payment_method,
                 'amount' => $request->total_price,
                 'payment_date' => Carbon::now(),
-                'status' => 'pending', // keep pending if you need to reconcile later
+                'status' => 'pending',
             ]);
 
             // earned points
@@ -209,7 +193,6 @@ class BookingController extends Controller
             return redirect()->route('booking.history', $booking->id)->with('success', 'Payment successfully! Your booking is confirmed.')->with('booking_id', $booking->id);
         } catch (\Exception $e) {
             DB::rollBack();
-            // optionally log($e->getMessage());
             return back()->with('error', 'Booking failed: ' . $e->getMessage());
         }
     }
@@ -235,53 +218,5 @@ class BookingController extends Controller
             ->findOrFail($id);
 
         return view('booking.history_detail', compact('booking'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

@@ -1,44 +1,21 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const changeSeatModal = document.getElementById('changeSeatModal');
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('change-seat-btn');
+    const modalBody = document.querySelector('#changeSeatModal .modal-body');
 
-    changeSeatModal.addEventListener('show.bs.modal', function (event) {
-        let button = event.relatedTarget;
-        let bookingId = button.getAttribute('data-booking-id');
-        let userName = button.getAttribute('data-user-name');
-        let currentSeats = button.getAttribute('data-current-seats');
+    btn.addEventListener('click', async () => {
+        const showId = document.getElementById('show_id').value;
 
-        document.getElementById('change_booking_id').value = bookingId;
-        document.getElementById('change_user_name').value = userName;
-        document.getElementById('change_current_seats').value = currentSeats;
-    });
+        modalBody.innerHTML = '<div class="text-center">Loading seat map...</div>';
 
-    document.getElementById('change-seat-form').addEventListener('submit', function (e) {
-        e.preventDefault();
+        try {
+            const response = await fetch(`/booking/seat?show_id=${showId}`);
+            const html = await response.text();
+            modalBody.innerHTML = html;
 
-        let bookingId = document.getElementById('change_booking_id').value;
-        let seats = document.getElementById('change_new_seats').value.split(',').map(s => s.trim());
-
-        fetch("{{ url('api/seats/change') }}", {
-            method: 'POST',
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
-            body: JSON.stringify({
-                booking_id: bookingId,
-                seats: seats
-            })
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.error) {
-                    alert("Error: " + data.error);
-                } else {
-                    alert("Seats updated successfully!");
-                    location.reload();
-                }
-            })
-            .catch(err => console.error(err));
+            // ✅ re-init seat click logic after injecting HTML
+            initSeatSelection();
+        } catch (e) {
+            modalBody.innerHTML = '<div class="text-danger">Failed to load seat map.</div>';
+        }
     });
 });

@@ -42,12 +42,6 @@
                         </td>
                         <td class="text-end">
                             <div class="btn-group">
-                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                                    data-bs-target="#changeSeatModal" data-booking-id="{{ $booking->id }}"
-                                    data-user-name="{{ $booking->user->name ?? 'N/A' }}"
-                                    data-current-seats="{{ $booking->bookingDetails->map(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT))->join(', ') }}">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
                                 <a href="{{ route('admin.bookings.detail', $booking->id) }}"
                                     class="btn btn-sm btn-outline-secondary">
                                     <i class="bi bi-eye"></i>

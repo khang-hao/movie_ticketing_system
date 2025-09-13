@@ -12,102 +12,78 @@ use Illuminate\Support\Facades\DB;
 
 class SeatController extends Controller
 {
-    public function change(Request $request)
+    public function getSeats(Booking $booking)
     {
-        $validated = $request->validate([
-            'booking_id' => 'required|exists:bookings,id',
-            'seats'      => 'required|array|min:1',
-            'seats.*'    => 'required|string|max:5', // e.g. "A01"
-        ]);
+        $allSeats = Seat::where('show_id', $booking->show_id)->get();
 
-        $user = Auth::user();
-
-        $booking = Booking::with(['show', 'bookingDetails.seat', 'show.hall'])
-            ->findOrFail($validated['booking_id']);
-
-        // 🔒 Only booking owner or admin can change
-        if ($user->role !== 'admin' && $booking->user_id !== $user->id) {
-            return response()->json(['error' => 'Unauthorized action.'], 403);
-        }
-
-        // 🔎 Parse requested seat codes into row & number
-        $requestedSeats = collect($validated['seats'])->map(function ($code) {
+        $seats = $allSeats->map(function ($seat) use ($booking) {
             return [
-                'row'    => strtoupper(substr($code, 0, 1)),
-                'number' => (int) substr($code, 1),
+                'seat_number' => $seat->seat_number,
+                'is_booked' => $seat->booking_id !== null && $seat->booking_id != $booking->id,
             ];
         });
 
-        // 🔎 Verify requested seats exist in hall
-        $seatModels = Seat::where('hall_id', $booking->show->hall_id)
-            ->where(function ($q) use ($requestedSeats) {
-                foreach ($requestedSeats as $s) {
-                    $q->orWhere(function ($sub) use ($s) {
-                        $sub->where('seat_row', $s['row'])
-                            ->where('seat_number', $s['number']);
-                    });
-                }
-            })
-            ->get();
+        return response()->json(['seats' => $seats]);
+    }
 
-        if ($seatModels->count() !== $requestedSeats->count()) {
-            return response()->json(['error' => 'Some requested seats are invalid.'], 422);
-        }
+    public function change(Request $request)
+    {
+        $request->validate([
+            'booking_id' => 'required|integer',
+            'seats' => 'required|array|min:1',
+        ]);
 
-        // 🔎 Check if seats are already taken in this show
-        $taken = BookingDetail::whereHas('booking', function ($q) use ($booking) {
-            $q->where('show_id', $booking->show_id)
-                ->where('id', '<>', $booking->id);
-        })
-            ->whereIn('seat_id', $seatModels->pluck('id'))
-            ->exists();
+        $booking = Booking::findOrFail($request->booking_id);
 
-        if ($taken) {
-            return response()->json(['error' => 'One or more seats are already taken.'], 422);
-        }
+        $newSeatLabels = $request->seats; // ["A01","A02", ...]
 
-        // 💾 Transaction: replace old seats with new ones
+        $hallId = $booking->show->hall_id;
+
         DB::beginTransaction();
         try {
-            $booking->bookingDetails()->delete();
+            // Convert labels to seat IDs
+            $seatIds = [];
+            foreach ($newSeatLabels as $label) {
+                if (!preg_match('/^([A-Z]+)(\d+)$/', $label, $m)) continue;
+                $row = strtoupper($m[1]);
+                $number = ltrim($m[2], '0');
+                if ($number === '') $number = 0;
 
-            $newDetails = $seatModels->map(function ($seat) use ($booking) {
-                return [
+                $seat = Seat::where('hall_id', $hallId)
+                    ->where('seat_row', $row)
+                    ->where('seat_number', $number)
+                    ->first();
+
+                if (!$seat) {
+                    return response()->json(['error' => "Seat not found: $label"], 400);
+                }
+
+                $seatIds[] = $seat->id;
+            }
+
+            if (empty($seatIds)) {
+                return response()->json(['error' => 'No valid seats selected'], 400);
+            }
+
+            // Delete old booking details
+            BookingDetail::where('booking_id', $booking->id)->delete();
+
+            // Insert new booking details
+            $perSeatPrice = $booking->total_price / count($seatIds);
+            foreach ($seatIds as $sid) {
+                BookingDetail::create([
                     'booking_id' => $booking->id,
-                    'seat_id'    => $seat->id,
-                    'price'      => $booking->show->price,
-                ];
-            });
-
-            BookingDetail::insert($newDetails->toArray());
-
-            $booking->update([
-                'total_price' => $seatModels->count() * $booking->show->price,
-            ]);
+                    'seat_id' => $sid,
+                    'price' => $perSeatPrice,
+                ]);
+            }
 
             DB::commit();
 
-            $sortedSeats = $seatModels
-                ->sortBy(fn($s) => $s->seat_row . str_pad($s->seat_number, 2, '0', STR_PAD_LEFT))
-                ->map(fn($s) => $s->seat_row . str_pad($s->seat_number, 2, '0', STR_PAD_LEFT))
-                ->values();
-
-            return response()->json([
-                'message' => 'Seats updated successfully.',
-                'booking' => [
-                    'id'        => $booking->id,
-                    'seats'     => $sortedSeats,
-                    'total'     => $booking->total_price,
-                    'show_time' => $booking->show->show_time,
-                    'hall'      => 'Hall ' . $booking->show->hall->id,
-                ]
-            ]);
-        } catch (\Throwable $e) {
+            return response()->json(['success' => true, 'message' => 'Seats changed successfully']);
+        } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json([
-                'error'   => 'Failed to update seats.',
-                'details' => $e->getMessage(),
-            ], 500);
+            return response()->json(['error' => 'Failed to change seats.', 'message' => $e->getMessage()], 500);
         }
     }
 }

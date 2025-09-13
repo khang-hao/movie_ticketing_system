@@ -36,9 +36,6 @@
         </div>
     </div>
 
-    {{-- Change Seat Modal --}}
-    @include('layouts.change-seat-modal')
-
     @push('scripts')
         <script src="{{ asset('js/change-seat.js') }}"></script>
         <script src="{{ asset('js/pagination.js') }}"></script>

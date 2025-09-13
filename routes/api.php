@@ -12,5 +12,5 @@ Route::post('/points/adjust', [PointController::class, 'adjust']);
 Route::get('/bookings/{id}', [BookingController::class, 'get']);
 Route::get('/discounts/{id}', [DiscountController::class, 'get']);
 
-Route::post('/bookings/{id}/change-seats', [BookingController::class, 'changeSeats']);
-Route::post('/seats/change', [SeatController::class, 'change']);
+Route::get('/seats/{booking}', [SeatController::class, 'getSeats']);
+Route::post('/seats/change-seat', [SeatController::class, 'change']);

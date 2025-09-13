@@ -611,5 +611,5 @@
     <script type="text/javascript" src='https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js'>
     </script>
     <script type="text/javascript" src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js'></script>
-    <script src="{{ asset('js/movieTemplate/ticket-booking.js') }}?v={{ time() }}"></script>
+    <script src="{{ asset('js/movieTemplate/ticket-booking.js') }}"></script>
 @endsection
