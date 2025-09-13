@@ -157,7 +157,7 @@
                                                         <!-- Input + unit -->
                                                         <div class="input-group input-group-sm" style="max-width: 140px;">
                                                             <input type="number" id="redeem-points" name="point_used"min="0"
-                                                                class="form-control text-end" placeholder="0">
+                                                                class="form-control text-end" placeholder="0" value="0">
                                                             <span class="input-group-text">pts</span>
                                                         </div>
 

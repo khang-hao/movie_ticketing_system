@@ -74,6 +74,7 @@ class BookingController extends Controller
             'show_id' => 'required|integer',
             'point_used' => 'integer',
         ]);
+        $point_used = $request['point_used'] ?? 0;
         $rawLabels = array_filter(array_map('trim', explode(',', $request->selected_seats)));
         $seatLabels = array_map(function ($s) {
             return strtoupper(str_replace(' ', '', $s));
@@ -88,7 +89,7 @@ class BookingController extends Controller
             return back()->withErrors('error', 'Points not found');
         }
 
-        if ($request['point_used'] > $point->points) {
+        if ($point_used > $point->points) {
             return back()->withErrors('error', 'Points not enough');
         }
         // find show early (we need hall_id for seat lookups)
@@ -153,12 +154,12 @@ class BookingController extends Controller
             ]);
 
             // redeem points
-            if ($request['point_used'] > 0) {
+            if ($point_used > 0) {
                 $point->log_reason = 'Used on Booking';
                 $point->log_from_id = $booking->id;
                 $point->log_from_type = 'booking';
 
-                $point->decrement('points', $request['point_used']);
+                $point->decrement('points', $point_used);
             }
 
             // create booking details
@@ -192,6 +193,7 @@ class BookingController extends Controller
 
             return redirect()->route('booking.history', $booking->id)->with('success', 'Payment successfully! Your booking is confirmed.')->with('booking_id', $booking->id);
         } catch (\Exception $e) {
+            dd($e);
             DB::rollBack();
             return back()->with('error', 'Booking failed: ' . $e->getMessage());
         }
