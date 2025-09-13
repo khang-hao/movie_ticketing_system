@@ -45,7 +45,7 @@
             <label class="form-label">Price (RM) <span class="text-danger">*</span></label>
             <div class="input-group">
               <span class="input-group-text">RM</span>
-              <input type="number" class="form-control" name="price" step="0.01" min="0" placeholder="18.00" required>
+              <input type="number" class="form-control" name="price" step="0.01" min="0"  required>
             </div>
           </div>
 
@@ -61,21 +61,3 @@
   </form>
 </div>
 @endsection
-
-@push('scripts')
-  @if ($errors->has('overlap'))
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            let box = document.getElementById('notification-box');
-            box.textContent = @json($errors->first('overlap'));
-            box.style.backgroundColor = '#e53e3e'; // red
-            box.style.display = 'block';
-
-            // Auto-hide after 3s
-            setTimeout(() => {
-                box.style.display = 'none';
-            }, 3000);
-        });
-    </script>
-@endif
-@endpush

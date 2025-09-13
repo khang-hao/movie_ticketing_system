@@ -12,7 +12,6 @@
                 <i class="bi bi-plus-circle me-1"></i> Add Show
             </a>
         </div>
-
         {{-- Filters (static) --}}
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-body">
@@ -42,78 +41,49 @@
 
         {{-- Shows Table (static rows) --}}
         <div class="card border-0 shadow-sm">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>Movie</th>
-                            <th>Hall</th>
-                            <th>Date</th>
-                            <th>Start–End</th>
-                            <th>Language</th>
-                            <th>Price</th>
-                            <th>Seats (sold/total)</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($shows as $show)
-                            <td>{{ $show->id }}</td>
-                            <td><a class="text-decoration-none" href="#">{{ $show->movie->title }}</a></td>
-                            <td>Hall {{ $show->hall_id }}</td>
-                            <td>{{ $show->show_time->format('d M Y') }}</td>
-                            <td>{{ $show->show_time->format('H:i') }}–{{ $show->show_end->format('H:i') }}</td>
-                            <td>{{ $show->movie->language }}</td>
-                            <td>RM {{ $show->price }}</td>
-                            <td>120 / 180</td>
-                            <td><span class="badge text-bg-success">Scheduled</span></td>
-                            <td class="text-end">
-                                <a href="{{ route('admin.shows.edit', 101) }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                            </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="11" class="text-muted text-center">No shows found.</td>
-                            </tr>
-                        @endforelse
+            @include('admin.shows._show_table')
 
-                        <tr>
-                            <td>101</td>
-                            <td><a class="text-decoration-none" href="#">The Great Adventure</a></td>
-                            <td>Hall 1</td>
-                            <td>2025-09-18</td>
-                            <td>19:30–21:30</td>
-                            <td>EN / MY subs</td>
-                            <td>RM 24.00</td>
-                            <td>120 / 180</td>
-                            <td><span class="badge text-bg-success">Scheduled</span></td>
-                            <td class="text-end">
-                                <a href="{{ route('admin.shows.edit', 101) }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            {{-- Pagination (static) --}}
-            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-                <span class="small text-muted">Page 1 of 3</span>
-                <div class="btn-group">
-                    <a href="#" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-double-left"></i></a>
-                    <a href="#" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-left"></i></a>
-                    <a href="#" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-right"></i></a>
-                    <a href="#" class="btn btn-sm btn-outline-secondary"><i
-                            class="bi bi-chevron-double-right"></i></a>
+            <!-- Delete Confirmation Modal -->
+            <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title" id="confirmDeleteLabel"><i class="bi bi-exclamation-triangle me-2"></i>
+                                Confirm Delete</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                                aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete this show? This action cannot be undone.
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        let deleteId = null;
+
+        // When delete button is clicked, store the show ID
+        const confirmModal = document.getElementById('confirmDeleteModal');
+        confirmModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            deleteId = button.getAttribute('data-id');
+        });
+
+        // When confirm is clicked, submit the form
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+            if (deleteId) {
+                document.getElementById('delete-form-' + deleteId).submit();
+            }
+        });
+    </script>
+@endpush
