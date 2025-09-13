@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\admin\MovieController as AdminMovieController;
-use App\Http\Controllers\admin\ShowController as AdminShowController;
+use App\Http\Controllers\Admin\MovieController as AdminMovieController;
+use App\Http\Controllers\Admin\ShowController as AdminShowController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\BookingController;
@@ -32,10 +33,11 @@ Route::middleware('restrict-admin')->group(function () {
 
         Route::get('booking/seat', [BookingController::class, 'seat'])->name('booking.seat');
         Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
-        Route::get('/booking/{booking}/ticket', [BookingController::class, 'ticket'])->name('booking.ticket');
+
+        Route::get('/booking/history', [BookingController::class, 'history'])->name('booking.history');
+        Route::get('/booking/history/{id}', [BookingController::class, 'historyDetail'])->name('booking.history_detail');
 
         Route::resource('booking', App\Http\Controllers\BookingController::class);
-
     });
 });
 
@@ -57,7 +59,7 @@ Route::middleware(['auth', 'role:admin'])
                 Route::get('/{id}/edit', [AdminMovieController::class, 'edit'])->name('.edit');
                 Route::put('/{id}', [AdminMovieController::class, 'update'])->name('.update');
                 Route::delete('/{id}', [AdminMovieController::class, 'destroy'])->name('.destroy');
-        });
+            });
 
         // Shows
         Route::prefix('shows')
@@ -70,7 +72,7 @@ Route::middleware(['auth', 'role:admin'])
                 Route::get('/{id}/edit', [AdminShowController::class, 'edit'])->name('.edit');
                 Route::put('/{id}', [AdminShowController::class, 'update'])->name('.update');
                 Route::delete('/{id}', [AdminShowController::class, 'destroy'])->name('.destroy');
-        });
+            });
 
         // Points
         Route::prefix('points')
@@ -78,6 +80,14 @@ Route::middleware(['auth', 'role:admin'])
             ->group(function () {
                 Route::get('/', [PointController::class, 'index'])->name('');
                 Route::get('/transactions', [PointTransactionController::class, 'index'])->name('.transactions');
+            });
+
+        // Bookings
+        Route::prefix('bookings')
+            ->name('.bookings')
+            ->group(function () {
+                Route::get('/', [AdminBookingController::class, 'index'])->name('');
+                Route::get('/{id}', [AdminBookingController::class, 'show'])->name('.detail');
             });
     });
 

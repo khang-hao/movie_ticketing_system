@@ -11,7 +11,7 @@ img {
 
 .ticket {
   width: 400px;
-  height: 775px;
+  /* height: 775px; */
   background-color: rgb(243, 235, 235);
   margin: 25px auto;
   position: relative;

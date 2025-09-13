@@ -9,6 +9,10 @@
 </head>
 
 <body>
+    {{-- <pre>{{ json_encode($show, JSON_PRETTY_PRINT) }}</pre>
+    <pre>{{ json_encode($seats, JSON_PRETTY_PRINT) }}</pre> --}}
+
+
     <div class="content">
         <h2>Seat Booking - {{ \Carbon\Carbon::parse($show->show_time)->format('Y-m-d g:i A') }}</h2>
         <div class="main">
@@ -26,8 +30,9 @@
                         <li>Total</li>
                         <li>Selected Seats</li>
                     </ul>
+
                     <ul class="book-right">
-                        <li>: {{ $show->hall->name ?? 'Hall Name' }}</li>
+                        <li>: {{ 'Hall' . $show->hall->id ?? 'Hall Name' }}</li>
                         <li>: {{ $show->movie->title ?? 'Movie' }}</li>
                         <li>: {{ \Carbon\Carbon::parse($show->show_time)->format('Y-m-d') }}</li>
                         <li>: {{ \Carbon\Carbon::parse($show->show_time)->format('g:i A') }}</li>
@@ -61,16 +66,17 @@
                 $map[] = $rowStr;
             }
 
-            // build sold seat ids in A01 format using seat_row key and seat_number
-            $soldIds = [];
-            foreach ($seats as $row => $rowSeats) {
-                foreach ($rowSeats as $seat) {
-                    if (!$seat->is_available) {
-                        $id = strtoupper($row) . str_pad($seat->seat_number, 2, '0', STR_PAD_LEFT);
-                        $soldIds[] = $id;
-                    }
-                }
-            }
+            // $soldIds is passed from controller and should contain labels like "A01", "B05"
+            // Ensure it is unique and uppercase
+            $soldIds = isset($soldIds)
+                ? array_values(
+                    array_unique(
+                        array_map(function ($s) {
+                            return strtoupper(trim($s));
+                        }, $soldIds),
+                    ),
+                )
+                : [];
         @endphp
 
         var price = {{ $show->price }};

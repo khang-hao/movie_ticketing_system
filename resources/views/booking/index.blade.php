@@ -27,10 +27,12 @@
                         <ul id="progressbar" class="progressbar-class">
                             <li class="active" id="step1">Show timing selection</li>
                             <li id="step2" class="not_active">Seat Selection</li>
-                            <li id="step3" class="not_active">Payment</li>
-                            <li id="step4" class="not_active">E-Ticket</li>
+                            <li id="step3" class="not_active">Summary</li>
+                            <li id="step4" class="not_active">Payment</li>
                         </ul>
+
                         <br>
+
                         <fieldset>
                             <div id="screen-select-div">
                                 <h2>Show time Selection</h2>
@@ -48,7 +50,6 @@
                                         @php
                                             $carbonDate = \Carbon\Carbon::parse($date);
                                         @endphp
-
                                         <div class="carousel-cell day-cell" id="day-{{ $loop->index + 1 }}"
                                             onclick="myFunction({{ $loop->index + 1 }})" style="cursor:pointer;">
                                             <div>{{ $carbonDate->format('D') }}</div>
@@ -67,9 +68,20 @@
                                                 GSC 1 Utama
                                             </div>
                                             <div class="time-btn">
-                                                @foreach ($dayShows as $show)
+                                                @php
+                                                    $sortedShows = $dayShows->sortBy(function ($show) {
+                                                        return \Carbon\Carbon::parse($show->show_time);
+                                                    });
+                                                @endphp
+
+                                                @foreach ($sortedShows as $show)
+                                                    @php
+                                                        $isPast = \Carbon\Carbon::parse($show->show_time)->isPast();
+                                                    @endphp
                                                     <button type="button" class="screen-time"
-                                                        onclick="timeFunction({{ $show->id }})">
+                                                        onclick="{{ $isPast ? 'return false;' : "timeFunction($show->id, this)" }}"
+                                                        style="{{ $isPast ? 'background: #ccc; color: #666; cursor: not-allowed !important;' : '' }}"
+                                                        {{ $isPast ? 'disabled' : '' }} data-hall="{{ $show->hall->id }}">
                                                         {{ \Carbon\Carbon::parse($show->show_time)->format('g:i A') }}
                                                     </button>
                                                 @endforeach
@@ -80,11 +92,12 @@
 
                             </div>
                             <input id="screen-next-btn" type="button" name="next-step" class="next-step"
-                                value="Continue Booking" disabled />
+                                value="Select Seat" disabled />
+                            <input type="button" name="previous-step" class="previous-step" value="Back"
+                                onclick="location.href='{{ route('movies.index') }}'" />
                         </fieldset>
 
                         <fieldset>
-
                             <div>
                                 @if ($shows->count() > 0)
                                     <iframe id="seat-sel-iframe"
@@ -96,12 +109,64 @@
                                 @endif
                             </div>
                             <br>
-                            <<input type="button" name="next-step" class="next-step" value="Proceed to Payment"
-                                onclick="goToPayment()" />
+                            <input type="button" name="next-step" class="next-step" value="Next" id="proceed-payment-btn"
+                                disabled onclick="goToSummary()" />
                             <input type="button" name="previous-step" class="previous-step" value="Back" />
                         </fieldset>
+
                         <fieldset>
-                            <!-- Payment Page -->
+                            <h2>Booking Summary</h2>
+                            <div id="summary-div">
+                                <table class="info-table ticket-table">
+                                    <tr>
+                                        <th>Movie</th>
+                                        <td id="summary-movie">{{ $movie->title ?? '' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Hall</th>
+                                        <td id="summary-hall"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Showtime</th>
+                                        <td id="summary-showtime"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Seats</th>
+                                        <td id="summary-seats"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Subtotal</th>
+                                        <td id="summary-subtotal" style="text-align: right; padding-right: 17%"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Discount</th>
+                                        <td id="summary-discount" style="text-align: right; padding-right: 17%">– (to be
+                                            added later)</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Processing Fee</th>
+                                        <td id="summary-fee" style="text-align: right; padding-right: 17%"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Total Amount</th>
+                                        <td id="summary-total" style="text-align: right; padding-right: 17%"></td>
+                                    </tr>
+                                </table>
+
+                                <h3>Payment Method</h3>
+                                <label>
+                                    <input type="radio" name="payment_method" value="credit_card" checked>
+                                    Credit Card
+                                </label>
+                            </div>
+
+                            <input type="button" name="next-step" class="next-step" value="Proceed to Payment"
+                                id="go-to-payment-btn" />
+                            <input type="button" name="previous-step" class="previous-step" value="Back"
+                                onclick="backToSummary()" />
+                        </fieldset>
+
+                        <fieldset>
                             <div id="payment_div">
                                 <div class="payment-row">
                                     <div class="col-75">
@@ -116,11 +181,13 @@
                                                                     <i class="fa fa-cc-visa" style="color: navy"></i>
                                                                     <i class="fa fa-cc-amex" style="color: blue"></i>
                                                                     <i class="fa fa-cc-mastercard" style="color: red"></i>
-                                                                    <i class="fa fa-cc-discover" style="color: orange"></i>
+                                                                    <i class="fa fa-cc-discover"
+                                                                        style="color: orange"></i>
                                                                 </div>
                                                                 <div class="radio-input">
                                                                     <input type="radio" id="card"
-                                                                        name="payment_method" value="credit_card" checked />
+                                                                        name="payment_method" value="credit_card"
+                                                                        checked />
                                                                     Pay with Credit Card
                                                                 </div>
                                                             </label>
@@ -182,73 +249,10 @@
                                 </div>
                             </div>
 
-                            <input type="submit" class="next-step pay-btn" value="Confirm Payment" />
-                            <input type="button" class="cancel-pay-btn" value="Cancel Payment"
-                                onclick="location.href='/';" />
+                            <input type="submit" class="next-step pay-btn" id="confirm-pay-btn" value="Confirm Payment" disabled />
+                            <input type="button" name="previous-step" class="previous-step cancel-pay-btn"
+                                value="Cancel Payment" onclick="backToSummary()" />
                         </fieldset>
-
-                        @if (isset($booking))
-                            {{-- Show e-ticket --}}
-                            <fieldset>
-                                <h2>E-Ticket</h2>
-                                <div class="ticket-body">
-                                    <div class="ticket">
-                                        <div class="holes-top"></div>
-                                        <div class="title">
-                                            <p class="cinema">MyShowz Entertainment</p>
-                                            <p class="movie-title">{{ $booking->show->movie->title }}</p>
-                                        </div>
-                                        <div class="poster">
-                                            <img src="{{ $booking->show->movie->poster_url }}"
-                                                alt="{{ $booking->show->movie->title }}" />
-                                        </div>
-                                        <div class="info">
-                                            <table class="info-table ticket-table">
-                                                <tr>
-                                                    <th>SCREEN</th>
-                                                    <th>ROW</th>
-                                                    <th>SEAT</th>
-                                                </tr>
-                                                @foreach ($booking->bookingDetails as $detail)
-                                                    <tr>
-                                                        <td class="bigger">{{ $booking->show->hall->name }}</td>
-                                                        <td class="bigger">{{ $detail->seat->seat_row }}</td>
-                                                        <td class="bigger">{{ $detail->seat->seat_number }}</td>
-                                                    </tr>
-                                                @endforeach
-                                            </table>
-                                            <table class="info-table ticket-table">
-                                                <tr>
-                                                    <th>PRICE</th>
-                                                    <th>DATE</th>
-                                                    <th>TIME</th>
-                                                </tr>
-                                                <tr>
-                                                    <td>{{ number_format($booking->total_price, 2) }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($booking->show->show_time)->format('d/m/Y') }}
-                                                    </td>
-                                                    <td>{{ \Carbon\Carbon::parse($booking->show->show_time)->format('H:i') }}
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </div>
-                                        <div class="holes-lower"></div>
-                                        <div class="serial">
-                                            <p>Booking ID: {{ $booking->id }}</p>
-                                            <div>
-                                                {{-- {!! QrCode::size(100)->generate(route('booking.ticket', $booking->id)) !!} --}}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <input type="button" name="previous-step" class="home-page-btn"
-                                    value="Browse to Home Page" onclick="location.href='/'" />
-                            </fieldset>
-                        @else
-                            {{-- Original booking form steps --}}
-                            <h1>Failed</h1>
-                        @endif
-
                     </form>
                 </div>
             </div>
@@ -258,6 +262,8 @@
 
 @section('scripts')
     <script>
+        let selectedTimeBtn = null;
+
         document.getElementById('form').addEventListener('submit', function(e) {
             console.log('Submitting:',
                 'show_id=', document.getElementById('show_id_input').value,
@@ -266,7 +272,6 @@
                 'payment_method=', document.querySelector('input[name="payment_method"]:checked')?.value
             );
         });
-
 
         let prevDayId = "day-1";
         let prevTimesId = "times-day-1";
@@ -287,24 +292,33 @@
             }
         }
 
-        function timeFunction(showId) {
-            // enable continue
+        function timeFunction(showId, btn) {
+            // reset previous selection
+            if (selectedTimeBtn) {
+                selectedTimeBtn.style.background = "rgb(243, 235, 235)";
+                selectedTimeBtn.style.color = "black";
+            }
+
+            // highlight current selection
+            btn.style.background = "#df0e62";
+            btn.style.color = "white";
+            selectedTimeBtn = btn;
+
+            // enable Continue button
             document.getElementById("screen-next-btn").disabled = false;
 
-            // set hidden show_id field
-            const showInput = document.getElementById('show_id_input');
-            if (showInput) showInput.value = showId;
+            // set hidden show_id input
+            document.getElementById('show_id_input').value = showId;
 
-            // load seat map for selected show into iframe
+            // store hall name (from button dataset)
+            document.getElementById('summary-hall').setAttribute('data-hall', btn.dataset.hall);
+
+            // load seat map
             const iframe = document.getElementById('seat-sel-iframe');
-            if (iframe) {
-                // blade expands route('booking.seat') -> /booking/seat
-                iframe.src = "{{ route('booking.seat') }}" + "?show_id=" + encodeURIComponent(showId);
-            }
+            if (iframe) iframe.src = "{{ route('booking.seat') }}" + "?show_id=" + encodeURIComponent(showId);
 
             console.log("Selected show:", showId);
         }
-
 
         function myFunction(id) {
             // reset previous highlight
@@ -336,8 +350,59 @@
             }
         }
 
+        document.addEventListener("DOMContentLoaded", function() {
+            // init flickity
+            var flkty = new Flickity('.carousel', {
+                contain: true,
+                pageDots: false,
+                draggable: true,
+                prevNextButtons: false
+            });
+
+            // run when slide changes
+            flkty.on('change', function(index) {
+                console.log('Flickity moved to cell ' + index);
+
+                // highlight correct day cell
+                const newDayId = "day-" + (index + 1);
+                myFunction(index + 1); // reuse your existing function
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const cname = document.getElementById('cname');
+            const ccnum = document.getElementById('ccnum');
+            const expmonth = document.getElementById('expmonth');
+            const expyear = document.getElementById('expyear');
+            const cvv = document.getElementById('cvv');
+            const confirmBtn = document.getElementById('confirm-pay-btn');
+
+            function validatePaymentFields() {
+                const isValid = cname.value.trim() !== "" &&
+                    ccnum.value.trim() !== "" &&
+                    expmonth.value.trim() !== "" &&
+                    expyear.value.trim() !== "" &&
+                    cvv.value.trim() !== "";
+                    // cname.value.trim() !== "" &&
+                    // ccnum.value.trim().match(/^\d{13,19}$/) && // 13–19 digit card number
+                    // expmonth.value.trim().match(/^(0[1-9]|1[0-2])$/) && // 01–12
+                    // expyear.value.trim().match(/^\d{4}$/) &&
+                    // cvv.value.trim().match(/^\d{3,4}$/);
+
+                confirmBtn.disabled = !isValid;
+            }
+
+            // Listen to input changes
+            [cname, ccnum, expmonth, expyear, cvv].forEach(field => {
+                field.addEventListener("input", validatePaymentFields);
+            });
+        });
+
         let selectedSeats = [];
         let bookingTotal = 0;
+
+        const proceedBtn = document.getElementById('proceed-payment-btn');
+        proceedBtn.disabled = true;
 
         window.addEventListener('message', function(event) {
             if (event.data.type === 'seatSelection') {
@@ -346,8 +411,52 @@
 
                 console.log("Seats selected:", selectedSeats);
                 console.log("Total price:", bookingTotal);
+
+                // Enable Proceed button if at least 1 seat selected
+                proceedBtn.disabled = selectedSeats.length === 0;
             }
         });
+
+        function goToSummary() {
+            if (!selectedSeats || selectedSeats.length === 0) {
+                alert("Please select at least one seat before proceeding.");
+                return;
+            }
+
+            const subtotal = bookingTotal;
+            const fee = selectedSeats.length * 2.50;
+            const discount = 0;
+            const total = subtotal - discount + fee;
+
+            // Fill summary fields
+            document.getElementById('summary-showtime').innerText =
+                selectedTimeBtn ? selectedTimeBtn.innerText.trim() : 'N/A';
+
+            document.getElementById('summary-hall').innerText =
+                document.getElementById('summary-hall').getAttribute('data-hall') || 'N/A';
+
+            document.getElementById('summary-seats').innerText = selectedSeats.join(', ');
+            document.getElementById('summary-subtotal').innerText = subtotal.toFixed(2);
+            document.getElementById('summary-discount').innerText = "- " + discount.toFixed(2);
+            document.getElementById('summary-fee').innerText = fee.toFixed(2);
+            document.getElementById('summary-total').innerText = "RM " + total.toFixed(2);
+
+            document.getElementById('selected_seats_input').value = selectedSeats.join(',');
+            document.getElementById('total_price_input').value = total.toFixed(2);
+
+            // Move to summary page
+            document.querySelector('fieldset:nth-of-type(3)').style.display = 'block';
+            document.querySelector('fieldset:nth-of-type(3)').style.opacity = '1';
+            document.querySelector('fieldset:nth-of-type(2)').style.display = 'none';
+            document.querySelector('fieldset:nth-of-type(2)').style.opacity = '0';
+        }
+
+        function backToSummary() {
+            document.querySelector('fieldset:nth-of-type(3)').style.display = 'block';
+            document.querySelector('fieldset:nth-of-type(3)').style.opacity = '1';
+            document.querySelector('fieldset:nth-of-type(4)').style.display = 'none';
+            document.querySelector('fieldset:nth-of-type(4)').style.opacity = '0';
+        }
 
         function goToPayment() {
             if (!selectedSeats || selectedSeats.length === 0) {
@@ -357,15 +466,24 @@
 
             document.getElementById('selected_seats_input').value = selectedSeats.join(',');
             document.getElementById('total_price_input').value = bookingTotal.toFixed(2);
-            // ensure show_id_input is set (timeFunction should set it)
-            console.log('goToPayment set:', document.getElementById('show_id_input').value,
-                document.getElementById('selected_seats_input').value,
-                document.getElementById('total_price_input').value
-            );
 
-            // show payment fieldset (your UI uses fieldsets; adjust if your wizard lib expects different behavior)
-            document.querySelector('fieldset:nth-of-type(3)').style.display = 'block';
-            document.querySelector('fieldset:nth-of-type(2)').style.display = 'none';
+            document.querySelector('fieldset:nth-of-type(4)').style.display = 'block';
+            document.querySelector('fieldset:nth-of-type(4)').style.opacity = '1';
+            document.querySelector('fieldset:nth-of-type(3)').style.display = 'none';
+            document.querySelector('fieldset:nth-of-type(3)').style.opacity = '0';
+        }
+
+        function backToSeatSelection() {
+            document.querySelector('fieldset:nth-of-type(3)').style.display = 'none';
+            document.querySelector('fieldset:nth-of-type(3)').style.opacity = '0';
+            document.querySelector('fieldset:nth-of-type(2)').style.display = 'block';
+            document.querySelector('fieldset:nth-of-type(2)').style.opacity = '1';
+
+            document.getElementById('cname').value = '';
+            document.getElementById('ccnum').value = '';
+            document.getElementById('expmonth').value = '';
+            document.getElementById('expyear').value = '';
+            document.getElementById('cvv').value = '';
         }
     </script>
 
@@ -374,5 +492,5 @@
     <script type="text/javascript" src='https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js'>
     </script>
     <script type="text/javascript" src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js'></script>
-    <script src=" {{ asset('js/movieTemplate/ticket-booking.js') }}"></script>
+    <script src="{{ asset('js/movieTemplate/ticket-booking.js') }}?v={{ time() }}"></script>
 @endsection

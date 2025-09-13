@@ -110,6 +110,9 @@
                                         <a class="dropdown-item" href="{{ route('profile.update') }}">
                                             <i class="fa fa-user mr-2"></i> Profile
                                         </a>
+                                        <a class="dropdown-item" href="{{ route('booking.history') }}">
+                                            <i class="fa fa-history mr-2"></i> Booking History
+                                        </a>
                                         <a class="dropdown-item" href="{{ route('logout') }}"
                                             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                             <i class="fa fa-sign-out mr-2"></i> Logout

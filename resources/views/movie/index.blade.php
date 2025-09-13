@@ -7,7 +7,8 @@
     <div class="w3l-breadcrumbs">
         <nav id="breadcrumbs" class="breadcrumbs">
             <div class="container page-wrapper">
-                <a href="index.html">Home</a> » <span class="breadcrumb_last" aria-current="page">movies</span>
+                <a href="{{ route('movies.index') }}">Home</a> » <span class="breadcrumb_last"
+                    aria-current="page"><Marquee></Marquee>Movies</span>
             </div>
         </nav>
     </div>
@@ -29,11 +30,11 @@
                 </div>
                 <div class="w3l-populohny-grids">
                     @foreach ($movies as $movie)
-
                         <div class="item vhny-grid">
                             <div class="box16 mb-0">
                                 <figure>
-                                    <img class="img-fluid" src="{{ asset('images/posters/' . $movie->poster_url) }}" alt="{{ $movie->title }}">
+                                    <img class="img-fluid" src="{{ asset('images/posters/' . $movie->poster_url) }}"
+                                        alt="{{ $movie->title }}">
                                 </figure>
                                 <a href=".movieModal{{ $movie->id }}" data-toggle="modal">
                                     <div class="box-content">
@@ -60,8 +61,8 @@
                                                 </button>
                                             </div>
                                             <div class="modal-body" id="dynamic-content">
-                                                <img src="{{ asset('images/posters/' . $movie->poster_url) }}" class="img-fluid modalimg"
-                                                    alt="{{ $movie->title }}" />
+                                                <img src="{{ asset('images/posters/' . $movie->poster_url) }}"
+                                                    class="img-fluid modalimg" alt="{{ $movie->title }}" />
                                                 <h3>Language : {{ $movie->language }}</h3>
                                                 <h3>Genre : {{ $movie->genre }}</h3>
                                                 <h3>Rating : {{ $movie->rating }}</h3>
@@ -78,7 +79,6 @@
                                 <!-- modal end -->
                             </div>
                         </div>
-
                     @endforeach
                 </div>
 
