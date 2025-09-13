@@ -46,6 +46,42 @@
                             </li>
                         </ul>
 
+                        {{-- Rewards quick actions --}}
+                        @auth
+                            @php
+                                // Lightweight fetch of the logged-in user's point balance
+                                $userPoints =
+                                    optional(\App\Models\Point::where('user_id', auth()->id())->first())->points ?? 0;
+
+                                // Prefer named routes if you have them; otherwise fall back to URLs
+                                $redeemUrl = \Illuminate\Support\Facades\Route::has('rewards.catalog')
+                                    ? route('rewards.catalog')
+                                    : url('/rewards/catalog');
+
+                                $myVouchersUrl = \Illuminate\Support\Facades\Route::has('rewards.mine')
+                                    ? route('rewards.mine')
+                                    : url('/rewards/mine');
+                            @endphp
+
+                            <ul class="navbar-nav ml-lg-3">
+                                <li class="nav-item d-flex align-items-center me-2">
+                                    <span class="badge badge-pill badge-primary" style="font-size:.9rem;">
+                                        <i class="fa fa-star mr-1"></i> {{ $userPoints }} pts
+                                    </span>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="btn btn-sm btn-outline-primary mr-2" href="{{ $redeemUrl }}">
+                                        Redeem Vouchers
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="btn btn-sm btn-primary" href="{{ $myVouchersUrl }}">
+                                        My Vouchers
+                                    </a>
+                                </li>
+                            </ul>
+                        @endauth
+
                         <!--/search-right-->
                         <!--/search-right-->
                         <div class="search-right">

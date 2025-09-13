@@ -28,6 +28,13 @@ class User extends Authenticatable
         return $this->hasOne(Point::class);
     }
 
+    public function discountCodes() {
+    return $this->belongsToMany(\App\Models\DiscountCode::class, 'user_discount_codes')
+        ->withPivot(['claimed_at','redeemed_count'])
+        ->withTimestamps();
+    }
+
+
     /**
      * The attributes that are mass assignable.
      *
