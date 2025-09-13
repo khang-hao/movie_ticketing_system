@@ -49,18 +49,7 @@
                         {{-- Rewards quick actions --}}
                         @auth
                             @php
-                                // Lightweight fetch of the logged-in user's point balance
-                                $userPoints =
-                                    optional(\App\Models\Point::where('user_id', auth()->id())->first())->points ?? 0;
-
-                                // Prefer named routes if you have them; otherwise fall back to URLs
-                                $redeemUrl = \Illuminate\Support\Facades\Route::has('rewards.catalog')
-                                    ? route('rewards.catalog')
-                                    : url('/rewards/catalog');
-
-                                $myVouchersUrl = \Illuminate\Support\Facades\Route::has('rewards.mine')
-                                    ? route('rewards.mine')
-                                    : url('/rewards/mine');
+                                $userPoints = optional(\App\Models\Point::where('user_id', auth()->id())->first())->points ?? 0;
                             @endphp
 
                             <ul class="navbar-nav ml-lg-3">
@@ -70,12 +59,12 @@
                                     </span>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="btn btn-sm btn-outline-primary mr-2" href="{{ $redeemUrl }}">
+                                    <a class="btn btn-sm btn-outline-primary mr-2" href="{{ route('rewards.catalog') }}">
                                         Redeem Vouchers
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="btn btn-sm btn-primary" href="{{ $myVouchersUrl }}">
+                                    <a class="btn btn-sm btn-primary" href="{{ route('rewards.mine') }}">
                                         My Vouchers
                                     </a>
                                 </li>

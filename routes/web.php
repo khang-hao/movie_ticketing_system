@@ -51,7 +51,7 @@ Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin')
     ->group(function () {
-        // Admin Dashboardw 
+        // Admin Dashboard
         Route::view('/', 'admin.dashboard')->name('.dashboard');
         // Movies
         Route::prefix('movies')
