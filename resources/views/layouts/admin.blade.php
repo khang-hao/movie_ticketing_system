@@ -75,7 +75,17 @@
                 box.style.display = 'none';
             }, 5000);
         }
+        @if (session('success'))
+            showNotification(@json(session('success')), 'success');
+        @endif
+        @if ($errors->has('overlap'))
+            showNotification(@json($errors->first('overlap')), 'error');
+        @endif
+        @if ($errors->has('error'))
+            showNotification(@json($errors->first('error')), 'error');
+        @endif
     </script>
+
     @stack('scripts')
 </body>
 
