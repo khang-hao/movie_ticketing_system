@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\MovieController as AdminMovieController;
 use App\Http\Controllers\Admin\ShowController as AdminShowController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\HallController as AdminHallController;
 use App\Http\Controllers\Admin\DiscountController;
 use App\Http\Controllers\RewardClaimController;
 use App\Http\Controllers\ProfileController;
@@ -92,8 +93,23 @@ Route::middleware(['auth', 'role:admin'])
             ->name('.bookings')
             ->group(function () {
                 Route::get('/', [AdminBookingController::class, 'index'])->name('');
+                Route::get('/create', [AdminBookingController::class, 'create'])->name('.create');
+                Route::post('/', [AdminBookingController::class, 'store'])->name('.store');
                 Route::get('/{id}', [AdminBookingController::class, 'show'])->name('.detail');
+                Route::get('/seat/{show}', [AdminBookingController::class, 'seat'])->name('.seat');
             });
+
+        // Halls
+        Route::prefix('halls')
+            ->name('.halls')
+            ->group(function () {
+                Route::get('', [AdminHallController::class, 'index'])->name('');
+                Route::get('/create', [AdminHallController::class, 'create'])->name('.create');
+                Route::post('/', [AdminHallController::class, 'store'])->name('.store');
+                Route::get('/{id}', [AdminHallController::class, 'show'])->name('.detail');
+                Route::delete('/{id}', [AdminHallController::class, 'destroy'])->name('.destroy');
+            });
+
 
         Route::prefix('discounts')->name('.discounts')->group(function () {
             Route::get('/',               [DiscountController::class, 'index'])->name('');

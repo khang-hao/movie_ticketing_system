@@ -3,12 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Booking;
-use App\Models\Seat;
-use App\Models\BookingDetail;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
@@ -32,7 +28,7 @@ class BookingController extends Controller
                 'data' => [
                     'booking' => [
                         'id' => $booking->id,
-                        'booking_time' => $booking->created_at->format('d M Y, h:i'),
+                        'booking_time' => $booking->created_at->format('d M Y, h:i:s'),
                         'total_price' => $booking->total_price,
                         'status' => $booking->status,
                     ],
@@ -45,7 +41,7 @@ class BookingController extends Controller
                     'seats' => $booking->bookingDetails->map(function ($detail) {
                         return [
                             'seat_id' => $detail->seat->id,
-                            'seat_label' => $detail->seat->seat_row . $detail->seat->seat_number, // e.g. A10
+                            'seat_label' => $detail->seat->seat_row . $detail->seat->seat_number,
                             'seat_type' => $detail->seat->seat_type,
                             'price' => $detail->price,
                         ];

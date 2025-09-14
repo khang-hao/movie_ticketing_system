@@ -1,10 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Booking Detail')
+@section('title', 'Booking Details')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/movieTemplate/jquery.seat-charts.css') }}">
-    {{-- <link rel="stylesheet" href="{{ asset('css/movieTemplate/seat-selection.css') }}"> --}}
 @endpush
 
 @section('content')
@@ -18,25 +17,51 @@
             </ol>
         </nav>
 
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">Booking Details</h5>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-semibold mb-1"><i class="bi bi-clock-history me-2"></i> Booking Details</h4>
+                <div class="text-muted">
+                    <span class="me-3">User: <strong>{{ $booking->user->name }}</strong></span>
+                    <span class="me-3">Email: {{ $booking->user->email }} </span>
+                </div>
             </div>
-            <div class="card-body">
-                <p><strong>User:</strong> {{ $booking->user->name }} ({{ $booking->user->email }})</p><br>
-                <p><strong>Movie:</strong> {{ $booking->show->movie->title }}</p><br>
-                <p><strong>Show Time:</strong> {{ $booking->show->show_time }}</p><br>
-                <p><strong>Hall:</strong> {{ $booking->show->hall->id ?? 'N/A' }}</p><br>
-                <p><strong>Seats:</strong>
-                    {{ $booking->bookingDetails->map(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT))->sort()->join(', ') }}
-                </p><br>
-                <p><strong>Total Price:</strong> RM {{ number_format($booking->total_price, 2) }}</p><br>
-                <p><strong>Status:</strong> {{ ucfirst($booking->status) }}</p><br>
+            <div>
                 <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#changeSeatModal"
                     data-booking-id="{{ $booking->id }}" data-user-name="{{ $booking->user->name ?? 'N/A' }}"
                     data-current-seats="{{ $booking->bookingDetails->map(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT))->join(', ') }}">
+                    Change Seats
                     <i class="bi bi-pencil-square"></i>
                 </button>
+                <a href="{{ route('admin.bookings') }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Bookings
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <p><strong>Movie:</strong> {{ $booking->show->movie->title }}</p><br>
+                        <p><strong>Show Time:</strong> {{ $booking->show->show_time }}</p><br>
+                        <p><strong>Hall:</strong> {{ $booking->show->hall->id ?? 'N/A' }}</p><br>
+                        <p><strong>Seats:</strong>
+                            {{ $booking->bookingDetails->map(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT))->sort()->join(', ') }}
+                        </p><br>
+                        <p><strong>Total Price:</strong> RM {{ number_format($booking->total_price, 2) }}</p><br>
+                        <p><strong>Status:</strong> {{ ucfirst($booking->status) }}</p><br>
+                        <p><strong>Booking Time:</strong> {{ $booking->created_at }}</p><br>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <img style="width:100%; height: 450px; object-fit: contain"
+                            src="{{ asset('images/posters/' . $booking->show->movie->poster_url) }}"
+                            alt="{{ $booking->show->movie->title }}" />
+                    </div>
+                </div>
             </div>
         </div>
     </div>

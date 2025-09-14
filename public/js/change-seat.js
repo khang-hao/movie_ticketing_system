@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const html = await response.text();
             modalBody.innerHTML = html;
 
-            // ✅ re-init seat click logic after injecting HTML
+            // re-init seat click logic after injecting HTML
             initSeatSelection();
         } catch (e) {
             modalBody.innerHTML = '<div class="text-danger">Failed to load seat map.</div>';

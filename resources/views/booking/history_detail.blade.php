@@ -26,7 +26,7 @@
                 <div class="headerhny-title" style="text-align: center">
                     <h2 style="color: var(--theme-rose); font-size: 2rem"><b>E-Ticket</b></h2>
                     <p style="margin-top: 5px; color: gray; font-size: 0.9rem;">
-                        Booking Time: {{ \Carbon\Carbon::parse($booking->created_at)->format('d/m/Y H:i') }}
+                        Booking Time: {{ \Carbon\Carbon::parse($booking->created_at)->format('d/m/Y H:i:s') }}
                     </p>
                 </div>
 
@@ -50,7 +50,10 @@
                                 </tr>
                                 @foreach ($booking->bookingDetails->sortBy(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT)) as $detail)
                                     <tr>
-                                        <td class="bigger">Hall {{ $booking->show->hall->id }}</td>
+                                        <td class="bigger">Hall {{ $booking->show->hall->id }}@if ($booking->show->hall->trashed())
+                                                <div style="color: darkred; font-size: 15px">[Unavailable]</div>
+                                            @endif
+                                        </td>
                                         <td class="bigger">{{ $detail->seat->seat_row }}</td>
                                         <td class="bigger">{{ str_pad($detail->seat->seat_number, 2, '0', STR_PAD_LEFT) }}
                                         </td>
@@ -74,9 +77,16 @@
                         <div class="serial text-center">
                             <p>Booking ID: {{ $booking->id }}</p>
 
-                            <div class="qr-code mt-3">
-                                {!! QrCode::size(120)->generate(route('booking.history_detail', $booking->id)) !!}
-                            </div>
+                            @if ($booking->show->hall && !$booking->show->hall->trashed())
+                                <div class="qr-code mt-3">
+                                    {!! QrCode::size(120)->generate(route('booking.history_detail', $booking->id)) !!}
+                                </div>
+                            @else
+                                <div class="alert alert-warning mt-3" role="alert">
+                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                    <strong>Warning:</strong> The hall for this booking is temporarily unavailable. Please contact support if you have any questions.
+                                </div>
+                            @endif
                         </div>
                         <div class="holes-lower"></div>
                     </div>

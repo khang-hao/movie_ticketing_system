@@ -17,29 +17,31 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.movies.*') ? 'active' : '' }}"
-                       href="{{ route('admin.movies') }}">Movies</a>
+                        href="{{ route('admin.movies') }}">Movies</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.shows.*') ? 'active' : '' }}"
-                       href="{{ route('admin.shows') }}">Shows</a>
+                    <a class="nav-link {{ request()->routeIs('admin.halls.*') ? 'active' : '' }}"
+                        href="{{ route('admin.halls') }}">Halls</a>
                 </li>
-                <li class="nav-item">
+                {{-- <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.seats.*') ? 'active' : '' }}"
                         href="{{ route('admin.points') }}">Seats</a>
+                </li> --}}
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.shows.*') ? 'active' : '' }}"
+                        href="{{ route('admin.shows') }}">Shows</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}"
+                        href="{{ route('admin.bookings') }}">Bookings</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.discounts*') ? 'active' : '' }}"
+                        href="{{ route('admin.discounts') }}">Discounts</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('admin.points.*') ? 'active' : '' }}"
                         href="{{ route('admin.points') }}">Points</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.discounts*') ? 'active' : '' }}"
-                        href="{{ route('admin.discounts') }}">
-                        Discounts
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}"
-                       href="{{ route('admin.bookings') }}">Bookings</a>
                 </li>
             </ul>
 

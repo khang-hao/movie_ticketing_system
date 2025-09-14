@@ -58,7 +58,7 @@
 
                             <tbody>
                                 @foreach ($bookings as $i => $booking)
-                                    <tr>
+                                    <tr @if($booking->show->hall->trashed()) class="table-danger" @endif>
                                         <td>{{ $i + 1 }}</td>
                                         <td>{{ $booking->show->movie->title }}</td>
                                         <td>{{ $booking->show->hall->id }}</td>

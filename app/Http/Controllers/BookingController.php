@@ -22,7 +22,11 @@ class BookingController extends Controller
         $movie_id = $request->movie_id;
         $movie = Movie::findOrFail($movie_id);
 
-        $shows = Show::where('movie_id', $movie_id)->get();
+        $shows = Show::where('movie_id', $movie_id)
+            ->whereHas('hall', function ($q) {
+                $q->whereNull('deleted_at');
+            })
+            ->get();
 
         $today = Carbon::today();
         $shows = $shows->filter(function ($show) use ($today) {
@@ -40,8 +44,10 @@ class BookingController extends Controller
         $show = Show::findOrFail($show_id);
 
         $hall = Hall::findOrFail($show->hall_id);
+        if (!$hall || $hall->trashed()) {
+            abort(404, 'Hall not available.');
+        }
 
-        // seats grouped by row (same structure you already use)
         $seats = Seat::where('hall_id', $hall->id)->orderBy('seat_row')->orderBy('seat_number')->get()->groupBy('seat_row');
 
         $bookedSeatIds = BookingDetail::whereHas('booking', function ($q) use ($show) {
@@ -92,7 +98,7 @@ class BookingController extends Controller
         if ($point_used > $point->points) {
             return back()->withErrors('error', 'Points not enough');
         }
-        // find show early (we need hall_id for seat lookups)
+
         $show = Show::findOrFail($request->show_id);
         $hallId = $show->hall_id;
 
@@ -110,7 +116,6 @@ class BookingController extends Controller
                     $number = 0;
                 }
 
-                // find seat record in this hall
                 $seatModel = Seat::where('hall_id', $hallId)->where('seat_row', $row)->where('seat_number', $number)->first();
 
                 if (!$seatModel) {
@@ -145,7 +150,6 @@ class BookingController extends Controller
                 throw new \Exception('Some seats are already taken: ' . implode(', ', $conflictingLabels));
             }
 
-            // create booking
             $booking = Booking::create([
                 'user_id' => $userId,
                 'show_id' => $show->id,
@@ -153,7 +157,6 @@ class BookingController extends Controller
                 'status' => 'confirmed',
             ]);
 
-            // redeem points
             if ($point_used > 0) {
                 $point->log_reason = 'Used on Booking';
                 $point->log_from_id = $booking->id;
@@ -162,7 +165,6 @@ class BookingController extends Controller
                 $point->decrement('points', $point_used);
             }
 
-            // create booking details
             $perSeatPrice = $seatCount ? $request->total_price / $seatCount : 0;
             foreach ($seatIds as $sid) {
                 BookingDetail::create([
@@ -180,7 +182,6 @@ class BookingController extends Controller
                 'status' => 'pending',
             ]);
 
-            // earned points
             $point_earned = floor($request->total_price);
 
             $point->log_reason = 'Earned on Booking';

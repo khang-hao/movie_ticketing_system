@@ -78,12 +78,16 @@
                                                     @php
                                                         $isPast = \Carbon\Carbon::parse($show->show_time)->isPast();
                                                     @endphp
-                                                    <button type="button" class="screen-time"
-                                                        onclick="{{ $isPast ? 'return false;' : "timeFunction($show->id, this)" }}"
-                                                        style="{{ $isPast ? 'background: #ccc; color: #666; cursor: not-allowed !important;' : '' }}"
-                                                        {{ $isPast ? 'disabled' : '' }} data-hall="{{ $show->hall->id }}">
-                                                        {{ \Carbon\Carbon::parse($show->show_time)->format('g:i A') }}
-                                                    </button>
+
+                                                    @if ($show->hall && !$show->hall->trashed())
+                                                        <button type="button" class="screen-time"
+                                                            onclick="{{ $isPast ? 'return false;' : "timeFunction($show->id, this)" }}"
+                                                            style="{{ $isPast ? 'background: #ccc; color: #666; cursor: not-allowed !important;' : '' }}"
+                                                            {{ $isPast ? 'disabled' : '' }}
+                                                            data-hall="{{ $show->hall->id }}">
+                                                            {{ \Carbon\Carbon::parse($show->show_time)->format('g:i A') }}
+                                                        </button>
+                                                    @endif
                                                 @endforeach
                                             </div>
                                         </li>
@@ -101,7 +105,7 @@
                             <div>
                                 @if ($shows->count() > 0)
                                     <iframe id="seat-sel-iframe"
-                                        style="  box-shadow: 0 14px 12px 0 var(--theme-border), 0 10px 50px 0 var(--theme-border); width: 800px; height: 550px; display: block; margin-left: auto; margin-right: auto;"
+                                        style="  box-shadow: 0 14px 12px 0 var(--theme-border), 0 10px 50px 0 var(--theme-border); width: 100%; height: 550px; display: block;"
                                         src="{{ route('booking.seat', ['show_id' => $shows->first()->id ?? 0]) }}">
                                     </iframe>
                                 @else
@@ -156,8 +160,9 @@
                                                     <div class="d-flex justify-content-end align-items-center gap-2">
                                                         <!-- Input + unit -->
                                                         <div class="input-group input-group-sm" style="max-width: 140px;">
-                                                            <input type="number" id="redeem-points" name="point_used"min="0"
-                                                                class="form-control text-end" placeholder="0" value="0">
+                                                            <input type="number" id="redeem-points"
+                                                                name="point_used"min="0" class="form-control text-end"
+                                                                placeholder="0" value="0">
                                                             <span class="input-group-text">pts</span>
                                                         </div>
 
@@ -449,6 +454,7 @@
             const expyear = document.getElementById('expyear');
             const cvv = document.getElementById('cvv');
             const confirmBtn = document.getElementById('confirm-pay-btn');
+
             function validatePaymentFields() {
                 const isValid = cname.value.trim() !== "" &&
                     ccnum.value.trim() !== "" &&
@@ -504,7 +510,7 @@
             // calculate redemption
             redeemedPoints = parseInt(redeemInput.value) || 0;
 
-            if(redeemedPoints > availablePoints) {
+            if (redeemedPoints > availablePoints) {
                 redeemedPoints = availablePoints;
                 redeemInput.innerText = availablePoints;
             }

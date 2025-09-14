@@ -275,6 +275,8 @@ div.seatCharts-seat {
 
 div.seatCharts-row {
 	height: 35px;
+	display: table;
+	margin: 0 auto;
 }
 
 div.seatCharts-seat.available {
@@ -304,6 +306,7 @@ div.seatCharts-container {
 
 div.seatCharts-legend {
 	padding-left: 0px;
+	margin-top: 60px;
 }
 
 ul.seatCharts-legendList {
@@ -383,12 +386,12 @@ span.seatCharts-legendDescription {
 
 ul.book-left {
     float: left;
-    width: 42%;
+    width: 30%;
 }
 
 ul.book-right {
-    float: right;
-    width: 35%;
+    float: left;
+    width: 55%;
 }
 
 ul.book-left li {

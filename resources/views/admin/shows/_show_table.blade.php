@@ -22,7 +22,9 @@
                     <td><a class="text-decoration-none" href="#">{{ $show->movie->title }}</a></td>
                     <td>Hall {{ $show->hall_id }}</td>
                     <td>{{ $show->show_time->format('d M Y') }}</td>
-                    <td>{{ $show->show_time->format('H:i') }}–{{ $show->show_end->format('H:i') }}</td>
+                    <td>{{ $show->show_time->format('H:i') }}
+                        {{-- –{{ $show->show_end->format('H:i') }} --}}
+                    </td>
                     <td>{{ $show->movie->language }}</td>
                     <td>RM {{ $show->price }}</td>
                     <td>{{ $show->booked_seats_count }} / {{ $show->hall->total_seats}}</td>

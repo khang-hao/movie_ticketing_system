@@ -15,6 +15,9 @@
         {{-- Page Header --}}
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h4 class="fw-semibold mb-0"><i class="bi bi-ticket-perforated me-2"></i> Booking Management</h4>
+            <a href="{{ route('admin.bookings.create') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Add Booking
+            </a>
         </div>
 
         {{-- Table --}}

@@ -15,7 +15,7 @@
 
     <div class="content">
         <h2>Seat Booking - {{ \Carbon\Carbon::parse($show->show_time)->format('Y-m-d g:i A') }}</h2>
-        <div class="main">
+        <div class="main" style="width: 100% !important">
             <div class="demo">
                 <div id="seat-map">
                     <div class="front">SCREEN</div>
@@ -32,7 +32,7 @@
                     </ul>
 
                     <ul class="book-right">
-                        <li>: {{ 'Hall' . $show->hall->id ?? 'Hall Name' }}</li>
+                        <li>: {{ 'Hall ' . $show->hall->id ?? 'Hall Name' }}</li>
                         <li>: {{ $show->movie->title ?? 'Movie' }}</li>
                         <li>: {{ \Carbon\Carbon::parse($show->show_time)->format('Y-m-d') }}</li>
                         <li>: {{ \Carbon\Carbon::parse($show->show_time)->format('g:i A') }}</li>
