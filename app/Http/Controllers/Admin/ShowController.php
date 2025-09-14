@@ -9,18 +9,45 @@ use App\Models\show;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
+use App\Strategies\QueryFilterPipeline;
+use App\Strategies\FilterShowsByDateRange;
+use App\Strategies\FilterShowsByMovieTitle;
+use App\Strategies\OrderByColumn;
+
+
 class ShowController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        $shows = show::with('movie', 'hall')
-                    ->withCount(['bookingDetails as booked_seats_count'])
-                    ->paginate(10);
-        return view('admin.shows.index', compact('shows'));
+        $showQuery = Show::with(['movie', 'hall'])->withCount(['bookingDetails as booked_seats_count']);
+
+        // ?search= (movie title, via whereHas movie.title LIKE)
+        // ?date_from=, ?date_to=  on show_time
+        (new QueryFilterPipeline(
+            new FilterShowsByMovieTitle(),
+            new FilterShowsByDateRange()
+        ))->applyAll($showQuery, $request->query());
+
+        // NEW: dropdown filter by exact movie
+        if ($request->filled('movie_id')) {
+            $showQuery->where('movie_id', $request->movie_id);
+        }
+
+        // Optional sort, else by time asc
+        $sortCol = $request->query('sort_type') ?? '';
+        $sortDir = $request->query('sort') ?? '';
+        if ($sortCol && $sortDir) {
+            (new OrderByColumn())->applyOrder($showQuery, $sortCol, $sortDir);
+        } else {
+            $showQuery->orderBy('show_time', 'asc');
+        }
+
+        $shows  = $showQuery->paginate(10)->withQueryString();
+        $movies = Movie::orderBy('title')->get(['id', 'title']);
+
+        return view('admin.shows.index', compact('shows', 'movies'));
     }
+
 
     /**
      * Show the form for creating a new resource.
@@ -160,7 +187,7 @@ class ShowController extends Controller
     public function destroy(show $show, $id)
     {
         $show = Show::find($id);
-        if(!$show) {
+        if (!$show) {
             return redirect()->route('admin.shows')->with('error', 'Shows not found.');
         }
 

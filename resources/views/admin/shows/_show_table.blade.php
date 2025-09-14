@@ -11,7 +11,6 @@
                     <th>Language</th>
                     <th>Price</th>
                     <th>Seats (sold/total)</th>
-                    <th>Status</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
@@ -25,8 +24,7 @@
                     <td>{{ $show->show_time->format('H:i') }}–{{ $show->show_end->format('H:i') }}</td>
                     <td>{{ $show->movie->language }}</td>
                     <td>RM {{ $show->price }}</td>
-                    <td>{{ $show->booked_seats_count }} / {{ $show->hall->total_seats}}</td>
-                    <td><span class="badge text-bg-success">Scheduled</span></td>
+                    <td>      {{ $show->booked_seats_count }} / {{ $show->hall->total_seats}}</td>
                     <td class="text-end">
                         <a href="{{ route('admin.shows.edit', $show->id) }}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil"></i>

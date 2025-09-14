@@ -12,32 +12,40 @@
                 <i class="bi bi-plus-circle me-1"></i> Add Show
             </a>
         </div>
-        {{-- Filters (static) --}}
+        {{-- Filters --}}
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-body">
-                <form class="row g-2 align-items-end">
+                <form method="GET" action="{{ route('admin.shows') }}" class="row g-2 align-items-end">
                     <div class="col-md-4">
                         <label class="form-label small">Movie</label>
-                        <select class="form-select">
+                        <select name="movie_id" class="form-select">
                             <option value="">All movies</option>
-                            <option>The Great Adventure</option>
-                            <option>Romance in KL</option>
+                            @foreach ($movies as $movie)
+                                <option value="{{ $movie->id }}" @selected(request('movie_id') == $movie->id)>
+                                    {{ $movie->title }}
+                                </option>
+                            @endforeach
                         </select>
                     </div>
+
                     <div class="col-md-3">
                         <label class="form-label small">Date From</label>
-                        <input type="date" class="form-control">
+                        <input type="date" name="date_from" class="form-control" value="{{ request('date_from') }}">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small">Date To</label>
-                        <input type="date" class="form-control">
+                        <input type="date" name="date_to" class="form-control" value="{{ request('date_to') }}">
                     </div>
-                    <div class="col-md-2 d-grid">
-                        <button class="btn btn-outline-secondary">Filter</button>
-                    </div>
+
+              <div class="col-auto ms-auto d-flex align-items-end gap-2">
+    <button class="btn btn-outline-secondary" type="submit">Filter</button>
+    <a href="{{ route('admin.shows') }}" class="btn btn-outline-danger">Clear</a>
+</div>
+
                 </form>
             </div>
         </div>
+
 
         {{-- Shows Table (static rows) --}}
         <div class="card border-0 shadow-sm">

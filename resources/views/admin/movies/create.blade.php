@@ -37,7 +37,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">Poster</label>
-                        <input type="file" name="poster_url" class="form-control"  accept="image/*">
+                        <input type="file" name="poster_url" class="form-control"  accept="image/*" required>
                     </div>
                 </div>
             </div>

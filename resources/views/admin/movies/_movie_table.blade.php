@@ -5,7 +5,7 @@
                 <tr>
                     <th>#</th>
                     <th>Poster</th>
-                    <th>Title</th>
+                      <x-sort-link field="title" label="Title" route-name="admin.movies" alignment="left"/>
                     <th>Genre</th>
                     <th>Rating</th>
                     <th>Duration</th>
