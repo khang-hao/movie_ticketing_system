@@ -21,19 +21,16 @@ class ShowController extends Controller
     {
         $showQuery = Show::with(['movie', 'hall'])->withCount(['bookingDetails as booked_seats_count']);
 
-        // ?search= (movie title, via whereHas movie.title LIKE)
-        // ?date_from=, ?date_to=  on show_time
+      
         (new QueryFilterPipeline(
             new FilterShowsByMovieTitle(),
             new FilterShowsByDateRange()
         ))->applyAll($showQuery, $request->query());
 
-        // NEW: dropdown filter by exact movie
         if ($request->filled('movie_id')) {
             $showQuery->where('movie_id', $request->movie_id);
         }
 
-        // Optional sort, else by time asc
         $sortCol = $request->query('sort_type') ?? '';
         $sortDir = $request->query('sort') ?? '';
         if ($sortCol && $sortDir) {
@@ -49,9 +46,6 @@ class ShowController extends Controller
     }
 
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $movies = Movie::all();
@@ -59,12 +53,9 @@ class ShowController extends Controller
         return view('admin.shows.create', compact('movies', 'halls'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+   
     public function store(Request $request)
     {
-        // Validate input
         $validated = $request->validate([
             'movie_id' => ['required', 'exists:movies,id'],
             'hall_id' => ['required', 'exists:halls,id'],
@@ -72,12 +63,10 @@ class ShowController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
         ]);
 
-        // Get movie & duration
         $movie = Movie::findOrFail($validated['movie_id']);
         $showStart = Carbon::parse($validated['show_time']);
         $showEnd = $showStart->copy()->addMinutes($movie->duration);
 
-        // Check for overlaps
         $overlap = Show::where('hall_id', $validated['hall_id'])
             ->where(function ($q) use ($showStart, $showEnd) {
                 $q->where('show_time', '<', $showEnd)->where('show_end', '>', $showStart);
@@ -92,7 +81,6 @@ class ShowController extends Controller
                 ]);
         }
 
-        // Create show
         Show::create([
             'movie_id' => $movie->id,
             'hall_id' => $validated['hall_id'],
@@ -104,17 +92,13 @@ class ShowController extends Controller
         return redirect()->route('admin.shows')->with('success', 'Show created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    
     public function show(show $show)
     {
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+   
     public function edit(show $show, $id)
     {
         $movies = Movie::all();
@@ -127,12 +111,9 @@ class ShowController extends Controller
         return view('admin.shows.edit', compact('show', 'movies', 'halls'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+   
     public function update(Request $request, $id)
     {
-        // Find show or return error
         $show = Show::find($id);
         if (!$show) {
             return redirect()
@@ -140,7 +121,6 @@ class ShowController extends Controller
                 ->withErrors(['error' => 'Show not found.']);
         }
 
-        // Validate input
         $validated = $request->validate([
             'movie_id' => ['required', 'exists:movies,id'],
             'hall_id' => ['required', 'exists:halls,id'],
@@ -148,12 +128,10 @@ class ShowController extends Controller
             'price' => ['required', 'numeric', 'min:0'],
         ]);
 
-        // Get movie & duration
         $movie = Movie::findOrFail($validated['movie_id']);
         $showStart = Carbon::parse($validated['show_time'], 'Asia/Kuala_Lumpur');
         $showEnd = $showStart->copy()->addMinutes($movie->duration);
 
-        // Check for overlaps (exclude current show itself)
         $overlap = Show::where('hall_id', $validated['hall_id'])
             ->where('id', '!=', $show->id)
             ->where(function ($q) use ($showStart, $showEnd) {
@@ -169,7 +147,6 @@ class ShowController extends Controller
                 ]);
         }
 
-        // Update show
         $show->update([
             'movie_id' => $movie->id,
             'hall_id' => $validated['hall_id'],
@@ -181,9 +158,7 @@ class ShowController extends Controller
         return redirect()->route('admin.shows')->with('success', 'Show updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    
     public function destroy(show $show, $id)
     {
         $show = Show::find($id);

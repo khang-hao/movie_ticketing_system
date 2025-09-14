@@ -12,11 +12,15 @@
       <div class="card-body">
         <div class="row g-3">
 
-          {{-- movie_id --}}
-          <div class="col-md-6">
-            <label class="form-label">Movie <span class="text-danger">*</span></label>
-            <select class="form-select" name="movie_id" required>
-              <option selected disabled>Choose movie…</option>
+        <div class="col-md-6">
+  <label class="form-label">Movie <span class="text-danger">*</span></label>
+  <select
+    class="form-select @error('movie_id') is-invalid @enderror"
+    name="movie_id"
+    required
+  >
+    {{-- Empty value so HTML5 required triggers --}}
+    <option value="" selected hidden>Choose movie…</option>
               @foreach ($movies as $m)
                 <option value="{{ $m->id }}">{{ $m->title }}</option>
               @endforeach

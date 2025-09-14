@@ -14,9 +14,23 @@ use App\Strategies\OrderByColumn;
 
 class MovieController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+public function publicHome()
+{
+    $sliders = Movie::latest('created_at')
+        ->take(4)
+        ->get();
+
+    $popular = Movie::orderByDesc('id')
+        ->take(8)
+        ->get();
+
+    $newReleases = Movie::latest('created_at')
+        ->take(12)
+        ->get();
+
+    return view('home', compact('sliders','popular','newReleases'));
+}
+
     public function index(Request $request)
 {
     $movieQuery = Movie::query();
@@ -44,17 +58,12 @@ class MovieController extends Controller
 }
 
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(Request $request)
     {
         return view('admin.movies.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+   
     public function store(MovieRequest $request)
     {
 
@@ -72,9 +81,7 @@ class MovieController extends Controller
         return redirect()->route('admin.movies.detail', $movie->id)->with('success', 'Movie created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+    
     public function show(movie $movie, $id)
     {
         $movie = Movie::find($id);
@@ -84,9 +91,7 @@ class MovieController extends Controller
         return view('admin.movies.detail', compact('movie'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+    
     public function edit(movie $movie, $id)
     {
         $movie = Movie::find($id);
@@ -96,9 +101,7 @@ class MovieController extends Controller
         return view('admin.movies.edit', compact('movie'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+   
     public function update(MovieRequest $request, $id)
     {
         $validated = $request->validated();
@@ -124,9 +127,7 @@ class MovieController extends Controller
         return view('admin.movies.edit', compact('movie'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+ 
     public function destroy(movie $movie, $id)
     {
         $movie = Movie::find($id);
@@ -144,4 +145,9 @@ class MovieController extends Controller
         $movie->delete();
         return redirect()->route('admin.movies')->with('success', 'Movie deleted successfully.');
     }
+
+    
+
+
+
 }
