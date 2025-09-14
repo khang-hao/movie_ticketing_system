@@ -1,83 +1,12 @@
 <footer class="w3l-footer" id="site-footer">
     <section class="footer-inner-main">
         <div class="footer-hny-grids py-5">
-            <div class="container py-lg-4">
-                <div class="text-txt">
-                    <div class="right-side">
-                        <div class="row footer-about">
-                            <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-                                <a href="movies.html"><img class="img-fluid"
-                                        src="{{ asset('images/movieTemplate/banner1.jpg') }}"
-                                        alt=""></a>
-                            </div>
-                            <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-                                <a href="movies.html"><img class="img-fluid"
-                                        src="{{ asset('images/movieTemplate/banner2.jpg') }}"
-                                        alt=""></a>
-                            </div>
-                            <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-                                <a href="movies.html"><img class="img-fluid"
-                                        src="{{ asset('images/movieTemplate/banner3.jpg') }}"
-                                        alt=""></a>
-                            </div>
-                            <div class="col-md-3 col-6 footer-img mb-lg-0 mb-4">
-                                <a href="movies.html"><img class="img-fluid"
-                                        src="{{ asset('images/movieTemplate/banner4.jpg') }}"
-                                        alt=""></a>
-                            </div>
-                        </div>
-                        <div class="row footer-links">
-
-
-                            <div class="col-md-3 col-sm-6 sub-two-right mt-5">
-                                <h6>Movies</h6>
-                                <ul>
-                                    <li><a href="#">Movies</a></li>
-                                    <li><a href="#">Videos</a></li>
-                                    <li><a href="#">English Movies</a></li>
-                                    <li><a href="#">Tailor</a></li>
-                                    <li><a href="#">Upcoming Movies</a></li>
-                                    <li><a href="Contact_Us.html">Contact Us</a></li>
-                                </ul>
-                            </div>
-                            <div class="col-md-3 col-sm-6 sub-two-right mt-5">
-                                <h6>Information</h6>
-                                <ul>
-                                    <li><a href="/">Home</a> </li>
-                                    <li><a href="about.html">About</a> </li>
-                                    <li><a href="#">Tv Series</a> </li>
-                                    <li><a href="#">Blogs</a> </li>
-                                    <li><a href="sign_in.html">Login</a></li>
-                                    <li><a href="Contact_Us.html">Contact</a></li>
-                                </ul>
-                            </div>
-                            <div class="col-md-3 col-sm-6 sub-two-right mt-5">
-                                <h6>Locations</h6>
-                                <ul>
-                                    <li><a href="movies.html">Asia</a></li>
-                                    <li><a href="movies.html">France</a></li>
-                                    <li><a href="movies.html">Taiwan</a></li>
-                                    <li><a href="movies.html">United States</a></li>
-                                    <li><a href="movies.html">Korea</a></li>
-                                    <li><a href="movies.html">United Kingdom</a></li>
-                                </ul>
-                            </div>
-                            <div class="col-md-3 col-sm-6 sub-two-right mt-5">
-                                <h6>Newsletter</h6>
-                                <form action="#" class="subscribe mb-3" method="post">
-                                    <input type="email" name="email" placeholder="Your Email Address"
-                                        required="">
-                                    <button><span class="fa fa-envelope-o"></span></button>
-                                </form>
-                                <p>Enter your email and receive the latest news, updates and special offers from
-                                    us.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <div class="container py-lg-3">
+                <div class="row footer-top">
+                    <div class="col-lg-4 col-md-6 footer-top-left">
+                        <div class="footer-logo">
+                            <a class="navbar-brand" href="index.html"><span class="fa fa-film"
+                                    aria-hidden="true"></span> MyShowz</a>
         </div>
         <div class="below-section">
             <div class="container">

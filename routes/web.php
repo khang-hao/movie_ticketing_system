@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\MovieController as AdminMovieController;
 use App\Http\Controllers\Admin\ShowController as AdminShowController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\HallController as AdminHallController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\DiscountController;
 use App\Http\Controllers\RewardClaimController;
 use App\Http\Controllers\ProfileController;
@@ -18,8 +19,9 @@ use App\Models\DiscountCode;
 
 Route::middleware('restrict-admin')->group(function () {
     //public
-    Route::get('/', fn() => view('welcome'))->name('home');
+   Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
+    Route::get('/movies/{id}', [MovieController::class, 'show'])->name('movies.show');
 
     //logined user
     Route::middleware(['auth', 'verified'])->group(function () {

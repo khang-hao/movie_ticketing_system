@@ -6,8 +6,6 @@
                     <th>ID</th>
                     <th>User</th>
                     <th>Email</th>
-                    <th>Movie</th>
-                    <th>Show Time</th>
                     <x-sort-link field="total_price" label="Total Price" route-name="admin.bookings" alignment="center" />
                     <x-sort-link field="status" label="Status" route-name="admin.bookings" alignment="center" />
                     <th class="text-end">Actions</th>
@@ -25,12 +23,7 @@
                             </a>
                         </td>
                         <td>{{ $booking->user->email ?? 'N/A' }}</td>
-                        <td>{{ $booking->show->movie->title ?? 'N/A' }}</td>
-                        <td>
-                            <small class="text-muted">
-                                {{ \Carbon\Carbon::parse($booking->show->show_time)->format('d M Y, H:i') }}
-                            </small>
-                        </td>
+                      
                         <td class="text-center">
                             <span class="badge text-bg-primary">RM {{ number_format($booking->total_price, 2) }}</span>
                         </td>

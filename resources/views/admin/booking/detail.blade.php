@@ -68,6 +68,21 @@
 
     {{-- Change Seat Modal --}}
     @include('layouts.change-seat-modal')
+    {{-- Show Details Modal --}}
+    <div class="modal fade" id="showDetailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Show details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="showDetailsBody" class="text-center text-muted">Loading…</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     @push('scripts')
         <script src="{{ asset('js/change-seat.js') }}"></script>
@@ -152,6 +167,46 @@
                                 location.reload();
                             }
                         });
+                });
+            });
+        </script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const btn = document.getElementById("viewShowDetailsBtn");
+                if (!btn) return;
+
+                btn.addEventListener("click", async () => {
+                    const showId = btn.getAttribute("data-show-id");
+                    const modal = new bootstrap.Modal(document.getElementById("showDetailsModal"));
+                    const body = document.getElementById("showDetailsBody");
+                    body.innerHTML = "Loading…";
+                    modal.show();
+
+                    try {
+                        const res = await fetch(`/api/showtimes/${showId}`, {
+                            headers: {
+                                "Accept": "application/json"
+                            }
+                        });
+                        if (!res.ok) {
+                            const text = await res.text();
+                            throw new Error(`HTTP ${res.status}: ${text}`);
+                        }
+
+
+                        const json = await res.json();
+                        const d = json.data;
+
+                        body.innerHTML = `
+        <div class="mb-2"><strong>Movie:</strong> ${d.movie.title}</div>
+        <div class="mb-2"><strong>Show Time:</strong> ${d.show.show_time_formatted}</div>
+        <div class="mb-2"><strong>Hall:</strong> ${d.show.hall_label}</div>
+        ${d.movie.poster_url ? `<img src="${d.movie.poster_url}" alt="Poster" class="img-fluid rounded mt-2">` : ``}
+      `;
+                    } catch (e) {
+                        console.error(e);
+                        body.innerHTML = `<p class="text-danger">Failed to load show details.</p>`;
+                    }
                 });
             });
         </script>
