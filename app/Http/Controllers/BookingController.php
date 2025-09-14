@@ -48,7 +48,11 @@ class BookingController extends Controller
             abort(404, 'Hall not available.');
         }
 
-        $seats = Seat::where('hall_id', $hall->id)->orderBy('seat_row')->orderBy('seat_number')->get()->groupBy('seat_row');
+        $seats = Seat::where('hall_id', $hall->id)
+            ->orderBy('seat_row')
+            ->orderBy('seat_number')
+            ->get()
+            ->groupBy('seat_row');
 
         $bookedSeatIds = BookingDetail::whereHas('booking', function ($q) use ($show) {
             $q->where('show_id', $show->id)->where('status', 'confirmed');
@@ -116,7 +120,10 @@ class BookingController extends Controller
                     $number = 0;
                 }
 
-                $seatModel = Seat::where('hall_id', $hallId)->where('seat_row', $row)->where('seat_number', $number)->first();
+                $seatModel = Seat::where('hall_id', $hallId)
+                    ->where('seat_row', $row)
+                    ->where('seat_number', $number)
+                    ->first();
 
                 if (!$seatModel) {
                     throw new \Exception("Seat not found in DB for label {$label}");
@@ -149,6 +156,8 @@ class BookingController extends Controller
                 }
                 throw new \Exception('Some seats are already taken: ' . implode(', ', $conflictingLabels));
             }
+
+            $userId = Auth::id();
 
             $booking = Booking::create([
                 'user_id' => $userId,
