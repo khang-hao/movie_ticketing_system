@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class PointController extends Controller
 {
-    public function get($id)
+    public function getUserPoint($id)
     {
         $point = Point::where('user_id', $id)->first();
 
