@@ -74,8 +74,10 @@
                   <li><strong>Redeem Cost:</strong> {{ (int) $d->redeem_cost }} pts</li>
                 @endif
                 <li><strong>Redeemed At:</strong> {{ $voucher->created_at?->format('Y-m-d H:i') }}</li>
+
+                {{-- 🔑 Show Used At if already used --}}
                 @if($voucher->used_at)
-                  <li><strong>Used At:</strong> {{ $voucher->used_at?->format('Y-m-d H:i') }}</li>
+                  <li class="text-danger"><strong>Used At:</strong> {{ $voucher->used_at?->format('Y-m-d H:i') }}</li>
                 @endif
               </ul>
 
@@ -88,9 +90,9 @@
       @endforeach
     </div>
 
-            <div class="card-footer bg-white">
-              <x-pagination :paginator="$vouchers" />
-            </div>
+    <div class="card-footer bg-white">
+      <x-pagination :paginator="$vouchers" />
+    </div>
   @else
     <div class="text-center text-muted py-5">
       You don’t have any vouchers yet.

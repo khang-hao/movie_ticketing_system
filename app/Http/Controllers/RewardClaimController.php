@@ -76,8 +76,11 @@ class RewardClaimController extends Controller
                 $this->vouchers->create([
                     'user_id'      => $user->id,
                     'discount_id'  => $discount->id,
+                    'claimed_at'   => now(),
+                    'status'       => 'active',
                     'used_at'      => null,
                 ]);
+
             });
         } catch (\RuntimeException $e) {
             return back()->withErrors(['error' => $e->getMessage()]);

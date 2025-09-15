@@ -224,6 +224,29 @@ class BookingController extends Controller
                 throw new \Exception('Payment gateway returned failure or empty response.');
             }
 
+            if (!empty($request->applied_code)) {
+                $discount = \App\Models\DiscountCode::where('code', $request->applied_code)->first();
+                if ($discount) {
+                    // Lock & fetch ONE unused voucher for this user+discount
+                    $voucher = \App\Models\UserVoucher::where('user_id', $userId)
+                        ->where('discount_id', $discount->id)
+                        ->whereNull('used_at')
+                        ->where(function ($q) {
+                            // treat non-"used" as eligible; if you only store 'active' or null, this covers both
+                            $q->whereNull('status')->orWhere('status', '!=', 'used');
+                        })
+                        ->orderBy('id')           // choose the earliest claimed
+                        ->lockForUpdate()         // prevent race conditions
+                        ->first();
+                        if ($voucher) {
+                            $voucher->used_at = now();
+                            $voucher->status  = 'used';
+                            $voucher->save();
+                    }
+                }
+            }
+
+            // ✅ Mark payment success
             $payment->status = 'completed';
             $payment->payment_date = Carbon::now();
             $payment->save();
@@ -233,7 +256,6 @@ class BookingController extends Controller
             $point->log_from_id = $booking->id;
             $point->log_from_type = 'booking';
             $point->increment('points', $point_earned);
-
             DB::commit();
 
             return redirect()->route('booking.history', $booking->id)
@@ -250,6 +272,8 @@ class BookingController extends Controller
 
             return back()->with('error', 'Booking failed: ' . $e->getMessage());
         }
+        // ✅ Mark user's claimed voucher as used after successful payment
+
     }
 
     public function history()

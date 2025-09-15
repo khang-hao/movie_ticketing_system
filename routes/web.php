@@ -14,6 +14,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PointController;
 use App\Http\Controllers\PointTransactionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CheckoutController;
 
 use App\Models\Point;
 use App\Models\DiscountCode;
@@ -24,7 +25,7 @@ Route::middleware('restrict-admin')->group(function () {
     Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
     Route::get('/movies/{id}', [MovieController::class, 'show'])->name('movies.show');
 
-    //logined user
+    // logged-in user
     Route::middleware(['auth', 'verified'])->group(function () {
         // Dashboard
         Route::get('/dashboard', fn() => view('dashboard'))->name('dashboard');
@@ -38,21 +39,33 @@ Route::middleware('restrict-admin')->group(function () {
                 Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
             });
 
-        // Route::resource('movies', App\Http\Controllers\MovieController::class);
-
+        // Booking
         Route::get('booking/seat', [BookingController::class, 'seat'])->name('booking.seat');
         Route::post('/booking/confirm', [BookingController::class, 'confirm'])->name('booking.confirm');
-
         Route::get('/booking/history', [BookingController::class, 'history'])->name('booking.history');
         Route::get('/booking/history/{id}', [BookingController::class, 'historyDetail'])->name('booking.history_detail');
-
         Route::resource('booking', App\Http\Controllers\BookingController::class);
 
+        // Points
         Route::get('points/transactions', [PointTransactionController::class, 'edit'])->name('points.transactions');
+
+        // ---------------- Rewards (user) ----------------
+        Route::get('/rewards/catalog', [RewardClaimController::class, 'catalog'])
+            ->name('rewards.catalog');
+
+        Route::post('/rewards/claim/{discount}', [RewardClaimController::class, 'claim'])
+            ->name('rewards.claim');
+
+        Route::get('/rewards/mine', [RewardClaimController::class, 'mine'])
+            ->name('rewards.mine');
+
+        // Checkout discount apply
+        Route::post('/checkout/apply-code', [CheckoutController::class, 'applyCode'])
+            ->name('checkout.apply_code');
     });
 });
 
-//admin
+// admin
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin')
@@ -118,32 +131,16 @@ Route::middleware(['auth', 'role:admin'])
                 Route::delete('/{id}', [AdminHallController::class, 'destroy'])->name('.destroy');
             });
 
-
+        // Discounts
         Route::prefix('discounts')->name('.discounts')->group(function () {
-            Route::get('/',               [DiscountController::class, 'index'])->name('');
-            Route::get('/create',         [DiscountController::class, 'create'])->name('.create');
-            Route::post('/',              [DiscountController::class, 'store'])->name('.store');
-            Route::get('/{discount}',     [DiscountController::class, 'show'])->name('.show');
+            Route::get('/', [DiscountController::class, 'index'])->name('');
+            Route::get('/create', [DiscountController::class, 'create'])->name('.create');
+            Route::post('/', [DiscountController::class, 'store'])->name('.store');
+            Route::get('/{discount}', [DiscountController::class, 'show'])->name('.show');
             Route::get('/{discount}/edit', [DiscountController::class, 'edit'])->name('.edit');
-            Route::put('/{discount}',     [DiscountController::class, 'update'])->name('.update');
-            Route::delete('/{discount}',  [DiscountController::class, 'destroy'])->name('.destroy');
+            Route::put('/{discount}', [DiscountController::class, 'update'])->name('.update');
+            Route::delete('/{discount}', [DiscountController::class, 'destroy'])->name('.destroy');
         });
     });
-
-// ---------------- Rewards (user) ----------------
-Route::get('/rewards/catalog', [RewardClaimController::class, 'catalog'])
-    ->name('rewards.catalog');
-
-// Claim MUST require auth (and optional 'verified' if you want)
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::post('/rewards/claim/{discount}', [RewardClaimController::class, 'claim'])
-        ->name('rewards.claim');
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('/rewards/mine', [\App\Http\Controllers\RewardClaimController::class, 'mine'])
-        ->name('rewards.mine');
-});
-
 
 require __DIR__ . '/auth.php';

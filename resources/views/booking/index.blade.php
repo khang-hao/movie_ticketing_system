@@ -22,6 +22,9 @@
                         <input type="hidden" name="show_id" id="show_id_input" value="{{ $shows->first()->id ?? '' }}">
                         <input type="hidden" name="selected_seats" id="selected_seats_input">
                         <input type="hidden" name="total_price" id="total_price_input">
+                        <input type="hidden" name="applied_code" id="applied_code_input">
+                        <input type="hidden" name="applied_discount" id="applied_discount_input" value="0">
+
 
                         <ul id="progressbar" class="progressbar-class">
                             <li class="active" id="step1">Show timing selection</li>
@@ -194,6 +197,20 @@
                                                     </select>
                                                 </td>
                                             </tr>
+
+                                            {{-- Discount / Voucher box --}}
+                                          <div class="voucher-wrap mt-3" style="max-width:600px; margin:0 auto;">
+                                              <label class="fw-semibold mb-2" for="apply-code-input">Have a voucher/discount code?</label>
+                                              <input type="text" id="apply-code-input" name="" class="form-control mb-2"
+                                                    placeholder="Enter code e.g. VIP20" autocomplete="off">
+
+                                              <div class="d-flex gap-2">
+                                                  <button type="button" id="apply-code-btn" class="btn btn-primary" disabled>Apply</button>
+                                                  <button type="button" id="clear-code-btn" class="btn btn-secondary">Clear</button>
+                                              </div>
+
+                                              <small id="apply-code-help" class="text-muted d-block mt-2"></small>
+                                          </div>
                                         </tbody>
                                     </table>
                                 </div>
@@ -496,45 +513,121 @@
         });
 
         let redeemedPoints = 0;
-        const redeemInput = document.getElementById('redeem-points');
-        const redeemValue = document.getElementById('redeem-value');
-        const earnedDisplay = document.getElementById('summary-earned');
+          const redeemInput = document.getElementById('redeem-points');
+          const redeemValue = document.getElementById('redeem-value');
+          const earnedDisplay = document.getElementById('summary-earned');
 
-        redeemInput.addEventListener('input', updateTotals);
+          redeemInput.addEventListener('input', updateTotals);
 
-        function updateTotals() {
+          function updateTotals() {
             const subtotal = bookingTotal;
             const fee = selectedSeats.length * 2.50;
-            const discount = 0;
 
-            // calculate redemption
-            redeemedPoints = parseInt(redeemInput.value) || 0;
-
+            let redeemedPoints = parseInt(redeemInput.value) || 0;
             if (redeemedPoints > availablePoints) {
                 redeemedPoints = availablePoints;
-                redeemInput.innerText = availablePoints;
+                redeemInput.value = availablePoints;
             }
 
             const redeemRM = redeemedPoints / 100;
             redeemValue.innerText = redeemRM.toFixed(2);
 
-            // recalc total
-            const total = Math.max(0, subtotal - discount + fee - redeemRM);
-
-            // expected earned points (1 RM = 1 point, only on amount paid)
+            const total = Math.max(0, subtotal - discountAmount + fee - redeemRM);
             const earnedPoints = Math.floor(total);
 
-            // update UI
             document.getElementById('summary-subtotal').innerText = subtotal.toFixed(2);
-            document.getElementById('summary-discount').innerText = "- " + discount.toFixed(2);
+            document.getElementById('summary-discount').innerText = "- " + discountAmount.toFixed(2);
             document.getElementById('summary-fee').innerText = fee.toFixed(2);
             document.getElementById('summary-total').innerText = "RM " + total.toFixed(2);
             earnedDisplay.innerText = earnedPoints;
-            // hidden inputs for form submission
+
             document.getElementById('total_price_input').value = total.toFixed(2);
             document.getElementById('selected_seats_input').value = selectedSeats.join(',');
-            // optionally send redeemedPoints too
         }
+
+
+        // --- Discount Code Logic ---
+            let discountAmount = 0;
+            let appliedCode = '';
+
+            const codeInput = document.getElementById('apply-code-input');
+            const applyBtn  = document.getElementById('apply-code-btn');
+            const clearBtn  = document.getElementById('clear-code-btn');
+            const helpEl    = document.getElementById('apply-code-help');
+
+            // Enable/disable Apply button
+            function toggleApply() {
+                applyBtn.disabled = (codeInput.value.trim().length === 0);
+            }
+            codeInput.addEventListener('input', toggleApply);
+            codeInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !applyBtn.disabled) applyBtn.click();
+            });
+            toggleApply();
+
+            // Apply discount
+            applyBtn.addEventListener('click', function() {
+                const code = codeInput.value.trim();
+                if (!code) return;
+
+                fetch("{{ route('checkout.apply_code') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ code, subtotal: bookingTotal })
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if (!res.ok) {
+                        discountAmount = 0;
+                        appliedCode = '';
+                        document.getElementById('applied_code_input').value = '';
+                        document.getElementById('applied_discount_input').value = '0';
+
+                        helpEl.textContent = res.message || 'Code not valid.';
+                        helpEl.classList.remove('text-success');
+                        helpEl.classList.add('text-danger');
+                        updateTotals();
+                        return;
+                    }
+
+                    // Success
+                    discountAmount = Number(res.discount_amount || 0);
+                    appliedCode    = res.code || code;
+                    document.getElementById('applied_code_input').value = appliedCode;
+                    document.getElementById('applied_discount_input').value = String(discountAmount);
+
+                    helpEl.textContent = (res.label || 'Discount applied!') +
+                        (res.note ? (' • ' + res.note) : '');
+                    helpEl.classList.remove('text-danger');
+                    helpEl.classList.add('text-success');
+
+                    updateTotals();
+                })
+                .catch(() => {
+                    helpEl.textContent = 'Failed to apply code. Please try again.';
+                    helpEl.classList.remove('text-success');
+                    helpEl.classList.add('text-danger');
+                });
+            });
+
+            // Clear discount
+            clearBtn.addEventListener('click', function() {
+                codeInput.value = '';
+                discountAmount = 0;
+                appliedCode = '';
+                document.getElementById('applied_code_input').value = '';
+                document.getElementById('applied_discount_input').value = '0';
+                helpEl.textContent = '';
+                helpEl.classList.remove('text-success','text-danger');
+                toggleApply();
+                updateTotals();
+                codeInput.focus();
+            });
+
 
         function goToSummary() {
             if (!selectedSeats || selectedSeats.length === 0) {
