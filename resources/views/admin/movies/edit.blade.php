@@ -33,7 +33,7 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Duration (mins)</label>
-                            <input type="number" name="duration" class="form-control" value="{{ $movie->duration }}">
+                            <input type="number" name="duration" class="form-control" value="{{ $movie->duration }}" required>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Language</label>

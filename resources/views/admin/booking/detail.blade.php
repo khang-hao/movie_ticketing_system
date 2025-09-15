@@ -44,13 +44,16 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p><strong>Movie:</strong> {{ $booking->show->movie->title }}</p><br>
-                        <p><strong>Show:</strong> #{{ $booking->show->id }} — {{  $booking->show->show_time }}</p><br>
-                        <p><strong>Hall:</strong> {{ $booking->show->hall->id ?? 'N/A' }} {{ $booking->show->hall->trashed() ? '(Disabled)' : '' }}</p><br>
                         <p><strong>Seats:</strong>
                             {{ $booking->bookingDetails->map(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT))->sort()->join(', ') }}
                         </p><br>
                         <p><strong>Total Price:</strong> RM {{ number_format($booking->total_price, 2) }}</p><br>
                         <p><strong>Status:</strong> {{ ucfirst($booking->status) }}</p><br>
+                         <button class="btn btn-sm btn-outline-secondary" id="viewShowDetailsBtn"
+                    data-show-id="{{ $booking->show->id }}">
+                    View show details
+                </button>
+                <br><br>
                         <p><strong>Booking Time:</strong> {{ $booking->created_at }}</p><br>
                     </div>
                 </div>
