@@ -18,7 +18,7 @@ class RestrictMiddleware
         $user = $request->user();
 
         if($user && $user->role === 'admin') {
-            return redirect('/admin')->withErrors(['access_denied' => 'Access denied for admin users.']);
+            return redirect('/admin')->withErrors(['error' => 'Access denied for admin users.']);
         } else {
             return $next($request);
         }

@@ -32,7 +32,7 @@
                         <td class="text-end">
                             <div class="btn-group">
                                 <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                                    data-bs-target="#adjustModal" data-user-id="{{ $point->user->id ?? '' }}"
+                                    data-bs-target="#adjustModal" data-user-id="{{ Auth::id() ?? '' }}"
                                     data-point-id="{{ $point->id ?? '' }}"
                                     data-user-name="{{ $point->user->name ?? '' }}"
                                     data-user-balance="{{ $point->points }}">

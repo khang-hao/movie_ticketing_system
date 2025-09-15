@@ -56,11 +56,17 @@ class PointController extends Controller
             return response()->json(['error' => 'Point record not found.'], 404);
         }
 
-        if ($user->role !== 'admin' && $point->user_id !== $user->id) {
+        if ($user->isCustomer() && $point->user_id !== $user->id) {
             return response()->json(['error' => 'Unauthorized action.'], 403);
         }
+        
+        $adjustPoint = $point->points + $validated['adjustment'];
 
-        $point->points += $validated['adjustment'];
+        if($adjustPoint < 0) {
+            return response()->json(['error' => 'Adjusted Points exceed the available value. Point: '. $point->points ], 404);
+        }
+
+        $point->points = $adjustPoint;
         $point->log_reason = $validated['reason'] ?? 'System Changes';
 
         if ($point->save()) {

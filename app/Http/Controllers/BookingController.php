@@ -79,13 +79,11 @@ class BookingController extends Controller
     public function confirm(Request $request)
     {
         $userId = Auth::id();
-
         $request->validate([
             'selected_seats' => 'required|string',
             'total_price' => 'required|numeric',
             'payment_method' => 'required|in:card,ewallet,online_banking',
             'show_id' => 'required|integer',
-            'point_used' => 'integer',
             'cardname'   => 'required_if:payment_method,card',
             'cardnumber' => 'required_if:payment_method,card',
             'expmonth'   => 'required_if:payment_method,card',
@@ -223,11 +221,12 @@ class BookingController extends Controller
             if (!$gatewayResponse) {
                 throw new \Exception('Payment gateway returned failure or empty response.');
             }
-
+            $point_multipler = 1;
             if (!empty($request->applied_code)) {
                 $discount = \App\Models\DiscountCode::where('code', $request->applied_code)->first();
                 if ($discount) {
                     // Lock & fetch ONE unused voucher for this user+discount
+                    
                     $voucher = \App\Models\UserVoucher::where('user_id', $userId)
                         ->where('discount_id', $discount->id)
                         ->whereNull('used_at')
@@ -238,10 +237,11 @@ class BookingController extends Controller
                         ->orderBy('id')           // choose the earliest claimed
                         ->lockForUpdate()         // prevent race conditions
                         ->first();
-                        if ($voucher) {
-                            $voucher->used_at = now();
-                            $voucher->status  = 'used';
-                            $voucher->save();
+                    if ($voucher) {
+                        $voucher->used_at = now();
+                        $voucher->status  = 'used';
+                        $voucher->save();
+                        $point_multipler = $discount->type == "reward_multiplier" ?  (int) $discount->value ?? 1 : 1;
                     }
                 }
             }
@@ -251,7 +251,7 @@ class BookingController extends Controller
             $payment->payment_date = Carbon::now();
             $payment->save();
 
-            $point_earned = floor($request->total_price);
+            $point_earned = floor($request->total_price)  * $point_multipler;
             $point->log_reason = 'Earned on Booking';
             $point->log_from_id = $booking->id;
             $point->log_from_type = 'booking';

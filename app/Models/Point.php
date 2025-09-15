@@ -12,7 +12,8 @@ class Point extends Model
         'user_id',
         'points',
     ];
-
+    
+    // Temporary log fields for observer
     public $log_reason;
     public $log_from_type;
     public $log_from_id;

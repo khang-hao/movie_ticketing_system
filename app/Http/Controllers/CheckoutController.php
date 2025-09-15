@@ -67,8 +67,8 @@ public function applyCode(Request $request)
             break;
         case 'reward_multiplier':
             // multiplier for points earn, not a price discount
-            $amount = 0.0;
-            $label  = 'Reward multiplier';
+            $amount = $discount->value;
+            $label  = "x{$discount->value} of Points";
             break;
         default:
             $amount = 0.0;
@@ -79,6 +79,7 @@ public function applyCode(Request $request)
         'ok'              => true,
         'code'            => $discount->code,
         'label'           => $label,
+        'type'            => $discount->type,
         'discount_amount' => $amount,
         'note'            => null,
     ]);

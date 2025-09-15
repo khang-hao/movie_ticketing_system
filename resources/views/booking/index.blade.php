@@ -346,7 +346,7 @@
         }
 
         document.addEventListener("DOMContentLoaded", fetchUserPoints);
-
+        let pointMultipler = 1;
         let selectedTimeBtn = null;
 
         document.getElementById('form').addEventListener('submit', function(e) {
@@ -533,7 +533,7 @@
             redeemValue.innerText = redeemRM.toFixed(2);
 
             const total = Math.max(0, subtotal - discountAmount + fee - redeemRM);
-            const earnedPoints = Math.floor(total);
+            const earnedPoints = Math.floor(total) * pointMultipler;
 
             document.getElementById('summary-subtotal').innerText = subtotal.toFixed(2);
             document.getElementById('summary-discount').innerText = "- " + discountAmount.toFixed(2);
@@ -594,17 +594,20 @@
                         return;
                     }
 
-                    // Success
-                    discountAmount = Number(res.discount_amount || 0);
-                    appliedCode    = res.code || code;
-                    document.getElementById('applied_code_input').value = appliedCode;
-                    document.getElementById('applied_discount_input').value = String(discountAmount);
-
                     helpEl.textContent = (res.label || 'Discount applied!') +
-                        (res.note ? (' • ' + res.note) : '');
+                            (res.note ? (' • ' + res.note) : '');
                     helpEl.classList.remove('text-danger');
                     helpEl.classList.add('text-success');
-
+                    appliedCode    = res.code || code;
+                    document.getElementById('applied_code_input').value = appliedCode;
+                    // Success
+                    if(res.type !== 'reward_multiplier') {
+                        discountAmount = Number(res.discount_amount || 0);
+                        document.getElementById('applied_discount_input').value = String(discountAmount);
+                    } else {
+                        pointMultipler = res?.discount_amount ?? 0;
+                    }
+                    
                     updateTotals();
                 })
                 .catch(() => {

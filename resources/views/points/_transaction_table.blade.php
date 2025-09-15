@@ -3,10 +3,10 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light align-middle">
                 <tr>
-                    <x-sort-link field="created_at" label="Date" route-name="{{Auth::user()->role == 'admin' ? 'admin.' : '' }}points.transactions"
+                    <x-sort-link field="created_at" label="Date" route-name="{{Auth::user()->isAdmin() ? 'admin.' : '' }}points.transactions"
                         alignment="start" />
 
-                    <x-sort-link field="points_changed" label="Changes" route-name="{{Auth::user()->role == 'admin' ? 'admin.' : '' }}points.transactions"
+                    <x-sort-link field="points_changed" label="Changes" route-name="{{Auth::user()->isAdmin() ? 'admin.' : '' }}points.transactions"
                         alignment="center" />
 
                     <th class="text-center" style="width: 20%;">

@@ -15,10 +15,10 @@ class PointObserver
     {
         PointTransaction::create([
             'point_id' => $point->id,
-            'points_changed' => 0,
+            'points_changed' => 100,
             'from_id' => null,
             'from_type' => null,
-            'reason' => 'New User',
+            'reason' => 'Welcome!',
         ]);
     }
 
@@ -45,29 +45,5 @@ class PointObserver
                 ]);
             }
         }
-    }
-
-    /**
-     * Handle the Point "deleted" event.
-     */
-    public function deleted(Point $point): void
-    {
-        //
-    }
-
-    /**
-     * Handle the Point "restored" event.
-     */
-    public function restored(Point $point): void
-    {
-        //
-    }
-
-    /**
-     * Handle the Point "force deleted" event.
-     */
-    public function forceDeleted(Point $point): void
-    {
-        //
     }
 }

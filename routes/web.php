@@ -16,9 +16,6 @@ use App\Http\Controllers\PointTransactionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CheckoutController;
 
-use App\Models\Point;
-use App\Models\DiscountCode;
-
 Route::middleware('restrict-admin')->group(function () {
     //public
     Route::get('/', [HomeController::class, 'index'])->name('home');
