@@ -27,7 +27,7 @@
     <script src="{{ asset('js/movieTemplate/theme-change.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/owl.carousel.js') }}"></script>
     <script src="{{ asset('js/movieTemplate/easyResponsiveTabs.js') }}"></script>
-    @yield('scripts');
+    @stack('scripts');
 </body>
 
 </html>
