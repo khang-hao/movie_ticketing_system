@@ -164,7 +164,7 @@
     </section>
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script type="text/javascript">
         $(document).ready(function() {
             //Horizontal Tab
@@ -313,4 +313,4 @@
             });
         });
     </script>
-@endsection
+@endpush

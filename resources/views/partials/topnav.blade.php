@@ -32,7 +32,7 @@
                         href="{{ route('admin.shows') }}">Shows</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}"
+                    <a class="nav-link {{ request()->routeIs('admin.bookings.*') ? 'active' : '' }}" 
                         href="{{ route('admin.bookings') }}">Bookings</a>
                 </li>
                 <li class="nav-item">
@@ -59,24 +59,9 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
                         data-bs-toggle="dropdown" aria-expanded="false">
-                        <img src="https://i.pravatar.cc/32" class="rounded-circle me-2" width="28" height="28"
-                            alt="avatar">
                         <span>Admin</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" href="">
-                                <i class="bi bi-person me-2"></i>Profile
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="">
-                                <i class="bi bi-gear me-2"></i>Settings
-                            </a>
-                        </li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
                         <li>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

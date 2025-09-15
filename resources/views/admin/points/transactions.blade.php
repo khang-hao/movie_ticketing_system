@@ -93,7 +93,7 @@
                 </form>
             </div>
 
-            @include('admin.points._transaction_table')
+            @include('points._transaction_table')
         </div>
     </div>
 

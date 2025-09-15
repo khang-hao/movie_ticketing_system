@@ -3,19 +3,16 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light align-middle">
                 <tr>
-                    {{-- Date --}}
-                    <x-sort-link field="created_at" label="Date" route-name="admin.points.transactions"
+                    <x-sort-link field="created_at" label="Date" route-name="{{Auth::user()->role == 'admin' ? 'admin.' : '' }}points.transactions"
                         alignment="start" />
 
-                    <x-sort-link field="points_changed" label="Changes" route-name="admin.points.transactions"
+                    <x-sort-link field="points_changed" label="Changes" route-name="{{Auth::user()->role == 'admin' ? 'admin.' : '' }}points.transactions"
                         alignment="center" />
 
-                    {{-- Source --}}
                     <th class="text-center" style="width: 20%;">
                         <span class="fw-semibold">Source</span>
                     </th>
 
-                    {{-- Reason --}}
                     <th style="width: 34%;" class="text-end">
                         <span class="fw-semibold">Reason</span>
                     </th>
@@ -25,10 +22,8 @@
             <tbody>
                 @forelse ($transactions as $transaction)
                     <tr>
-                        {{-- Date --}}
                         <td>{{ $transaction->created_at->format('d M Y, H:i') }}</td>
 
-                        {{-- Points --}}
                         <td class="text-center">
                             <span
                                 class="badge {{ $transaction->points_changed > 0 ? 'text-bg-success' : 'text-bg-danger' }}">
@@ -36,11 +31,11 @@
                             </span>
                         </td>
 
-                        {{-- Source (Booking / Discount / Manual) --}}
                         <td class="text-center">
                             @if($transaction->from_type && $transaction->from_id)
                                 <a href="javascript:void(0)" 
                                    class="badge bg-info text-decoration-none"
+                                   style="color:white"
                                    onclick="openSourceModal('{{ $transaction->from_type }}', '{{ $transaction->from_id }}')">
                                    {{ ucfirst($transaction->from_type) }} #{{ $transaction->from_id }}
                                 </a>
@@ -49,7 +44,6 @@
                             @endif
                         </td>
 
-                        {{-- Reason --}}
                         <td class="text-end">{{ $transaction->reason ?? '-' }}</td>
                     </tr>
                 @empty
@@ -64,7 +58,6 @@
     <x-pagination :paginator="$transactions" />
 </div>
 
-{{-- 🔹 Modal --}}
 <div class="modal fade" id="sourceModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">

@@ -47,6 +47,8 @@ Route::middleware('restrict-admin')->group(function () {
         Route::get('/booking/history/{id}', [BookingController::class, 'historyDetail'])->name('booking.history_detail');
 
         Route::resource('booking', App\Http\Controllers\BookingController::class);
+
+        Route::get('points/transactions', [PointTransactionController::class, 'edit'])->name('points.transactions');
     });
 });
 
