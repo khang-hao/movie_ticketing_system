@@ -79,11 +79,13 @@ class BookingController extends Controller
     public function confirm(Request $request)
     {
         $userId = Auth::id();
+
         $request->validate([
             'selected_seats' => 'required|string',
             'total_price' => 'required|numeric',
-            'payment_method' => 'required|in:card,ewallet,online_banking',
+            'payment_method' => 'required|in:card,ewallet,online_banking,stripe',
             'show_id' => 'required|integer',
+            'point_used' => 'integer',
             'cardname'   => 'required_if:payment_method,card',
             'cardnumber' => 'required_if:payment_method,card',
             'expmonth'   => 'required_if:payment_method,card',
@@ -93,6 +95,7 @@ class BookingController extends Controller
             'phone'      => 'required_if:payment_method,ewallet',
             'bankName'      => 'required_if:payment_method,online_banking',
             'accountNumber' => 'required_if:payment_method,online_banking',
+            'stripe_payment_method' => 'required_if:payment_method,stripe',
         ]);
 
         $point_used = $request->point_used ?? 0;
@@ -185,48 +188,12 @@ class BookingController extends Controller
                 ]);
             }
 
-            $payment = Payment::create([
-                'booking_id' => $booking->id,
-                'payment_method' => $request->payment_method,
-                'amount' => $request->total_price,
-                'payment_date' => Carbon::now(),
-                'status' => 'pending',
-            ]);
-
-            $gateway = PaymentGatewayFactory::create($request->payment_method);
-
-            $gatewayData = [
-                'cardnumber'     => $request->cardnumber,
-                'expmonth'       => $request->expmonth,
-                'expyear'        => $request->expyear,
-                'cvv'            => $request->cvv,
-
-                'provider'       => $request->provider,
-                'phone'          => $request->phone,
-
-                'bankName'       => $request->bankName,
-                'accountNumber'  => $request->accountNumber,
-
-                'amount'         => (float) $request->total_price,
-            ];
-
-            $gatewayResponse = $gateway->pay($gatewayData);
-
-            \Log::info('Payment gateway response', [
-                'method' => $request->payment_method,
-                'response' => $gatewayResponse,
-                'booking_id' => $booking->id,
-            ]);
-
-            if (!$gatewayResponse) {
-                throw new \Exception('Payment gateway returned failure or empty response.');
-            }
             $point_multipler = 1;
             if (!empty($request->applied_code)) {
                 $discount = \App\Models\DiscountCode::where('code', $request->applied_code)->first();
                 if ($discount) {
                     // Lock & fetch ONE unused voucher for this user+discount
-                    
+
                     $voucher = \App\Models\UserVoucher::where('user_id', $userId)
                         ->where('discount_id', $discount->id)
                         ->whereNull('used_at')
@@ -246,34 +213,79 @@ class BookingController extends Controller
                 }
             }
 
-            // ✅ Mark payment success
-            $payment->status = 'completed';
-            $payment->payment_date = Carbon::now();
-            $payment->save();
+            $payment = null;
 
-            $point_earned = floor($request->total_price)  * $point_multipler;
+            if ($request->payment_method === 'stripe') {
+                \Stripe\Stripe::setApiKey(env('STRIPE_SECRET'));
+
+                $paymentIntent = \Stripe\PaymentIntent::create([
+                    'amount' => intval($request->total_price * 100),
+                    'currency' => 'myr',
+                    'payment_method' => $request->stripe_payment_method,
+                    'confirm' => true,
+                    'payment_method_types' => ['card'],
+                ]);
+
+
+                if ($paymentIntent->status !== 'succeeded') {
+                    throw new \Exception('Stripe payment failed.');
+                }
+
+                $payment = Payment::create([
+                    'booking_id' => $booking->id,
+                    'payment_method' => $request->payment_method,
+                    'amount' => $request->total_price,
+                    'payment_date' => Carbon::now(),
+                    'status' => 'completed',
+                ]);
+            } else {
+                $gateway = PaymentGatewayFactory::create($request->payment_method);
+
+                $gatewayData = [
+                    'cardnumber'     => $request->cardnumber,
+                    'expmonth'       => $request->expmonth,
+                    'expyear'        => $request->expyear,
+                    'cvv'            => $request->cvv,
+                    'provider'       => $request->provider,
+                    'phone'          => $request->phone,
+                    'bankName'       => $request->bankName,
+                    'accountNumber'  => $request->accountNumber,
+                    'amount'         => (float) $request->total_price,
+                ];
+
+                $gatewayResponse = $gateway->pay($gatewayData);
+
+                if (!$gatewayResponse) {
+                    throw new \Exception('Payment gateway returned failure or empty response.');
+                }
+
+                $payment = Payment::create([
+                    'booking_id' => $booking->id,
+                    'payment_method' => $request->payment_method,
+                    'amount' => $request->total_price,
+                    'payment_date' => Carbon::now(),
+                    'status' => 'completed',
+                ]);
+            }
+
+            // --- earn points ---
+            $point_earned = floor($request->total_price) * $point_multipler;
             $point->log_reason = 'Earned on Booking';
             $point->log_from_id = $booking->id;
             $point->log_from_type = 'booking';
             $point->increment('points', $point_earned);
+
             DB::commit();
 
             return redirect()->route('booking.history', $booking->id)
-                ->with('success', "Payment successful! {$gatewayResponse}")
+                ->with('success', "Payment successful!")
                 ->with('booking_id', $booking->id);
         } catch (\Exception $e) {
+            \Log::error('Stripe error: ' . $e->getMessage());
+
             DB::rollBack();
-
-            \Log::error('Booking confirm failed', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'request_all' => $request->all(),
-            ]);
-
             return back()->with('error', 'Booking failed: ' . $e->getMessage());
         }
-        // ✅ Mark user's claimed voucher as used after successful payment
-
     }
 
     public function history()

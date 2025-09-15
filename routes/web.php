@@ -13,6 +13,7 @@ use App\Http\Controllers\MovieController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PointController;
 use App\Http\Controllers\PointTransactionController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CheckoutController;
 

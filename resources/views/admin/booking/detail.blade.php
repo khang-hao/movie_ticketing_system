@@ -48,16 +48,23 @@
                             {{ $booking->bookingDetails->map(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT))->sort()->join(', ') }}
                         </p><br>
                         <p><strong>Total Price:</strong> RM {{ number_format($booking->total_price, 2) }}</p><br>
+                        <p><strong>Payment Method:</strong>
+                            @if ($booking->payment)
+                                {{ ucfirst(str_replace('_', ' ', $booking->payment->payment_method)) }}
+                            @else
+                                <span class="text-muted">N/A</span>
+                            @endif
+                        </p><br>
                         <p><strong>Status:</strong> {{ ucfirst($booking->status) }}</p><br>
-                         <button class="btn btn-sm btn-outline-secondary" id="viewShowDetailsBtn"
-                    data-show-id="{{ $booking->show->id }}">
-                    View show details
-                </button>
-                <br><br>
+                        <button class="btn btn-sm btn-outline-secondary" id="viewShowDetailsBtn"
+                            data-show-id="{{ $booking->show->id }}">
+                            View show details
+                        </button>
+                        <br><br>
                         <p><strong>Booking Time:</strong> {{ $booking->created_at }}</p><br>
                     </div>
                 </div>
-            </div>          
+            </div>
         </div>
     </div>
 

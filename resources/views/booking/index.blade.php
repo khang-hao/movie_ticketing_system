@@ -9,6 +9,19 @@
     <link rel="stylesheet" href="{{ asset('css/movieTemplate/e-ticket.css') }}">
     <link rel="stylesheet" href="{{ asset('css/movieTemplate/payment.css') }}">
     <link href="https://fonts.googleapis.com/css?family=Yanone+Kaffeesatz:400,700" rel="stylesheet">
+    <style>
+        #stripe-card-element {
+            all: unset !important;
+        }
+
+        #stripe-card-element.StripeElement--focus {
+            all: unset !important;
+        }
+
+        #stripe-card-element.StripeElement--invalid {
+            all: unset !important;
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -194,6 +207,7 @@
                                                         <option value="card">Credit/Debit Card</option>
                                                         <option value="ewallet">E-Wallet</option>
                                                         <option value="online_banking">Online Banking</option>
+                                                        <option value="stripe">Stripe</option>
                                                     </select>
                                                 </td>
                                             </tr>
@@ -297,6 +311,20 @@
                                     <label for="accountNumber">Account Number</label>
                                     <input type="text" name="accountNumber" id="accountNumber" class="form-control"
                                         placeholder="e.g. 1234567890">
+                                </div>
+                            </div>
+
+                            <div id="payment-stripe-fields" class="mt-3" style="display:none;">
+                                <div class="mb-3 text-center">
+                                    <img src="{{ asset('images/payment/stripe.png') }}" alt="Stripe"
+                                        style="max-width: 200px;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="stripe-card-element" class="form-label">Card Details</label>
+                                    <div id="stripe-card-element" class="form-control p-2">
+                                    </div>
+                                    <small id="stripe-card-errors" class="text-danger"></small>
                                 </div>
                             </div>
 
@@ -470,6 +498,7 @@
 
             function validatePaymentFields() {
                 const method = paymentSelect.value;
+
                 if (method === 'card') {
                     const cname = document.getElementById('cname').value.trim();
                     const ccnum = document.getElementById('ccnum').value.trim();
@@ -478,12 +507,17 @@
                     const cvv = document.getElementById('cvv').value.trim();
 
                     confirmBtn.disabled = !(cname && ccnum && expmonth && expyear && cvv);
+
                 } else if (method === 'ewallet' || method === 'online_banking') {
+                    confirmBtn.disabled = false;
+
+                } else if (method === 'stripe') {
                     confirmBtn.disabled = false;
                 } else {
                     confirmBtn.disabled = true;
                 }
             }
+
 
             paymentSelect.addEventListener('change', updatePaymentFields);
 
@@ -708,6 +742,7 @@
             document.getElementById('payment-ewallet-fields').style.display = (method === 'ewallet') ? 'block' : 'none';
             document.getElementById('payment-online-fields').style.display = (method === 'online_banking') ? 'block' :
                 'none';
+            document.getElementById('payment-stripe-fields').style.display = (method === 'stripe') ? 'block' : 'none';
 
             // Disable irrelevant inputs so they won't get posted
             document.querySelectorAll('#payment-ewallet-fields input, #payment-ewallet-fields select')
@@ -715,6 +750,9 @@
 
             document.querySelectorAll('#payment-online-fields input, #payment-online-fields select')
                 .forEach(el => el.disabled = (method !== 'online_banking'));
+
+            document.querySelectorAll('#payment-stripe-fields input, #payment-stripe-fields select')
+                .forEach(el => el.disabled = (method !== 'stripe'));
         }
     </script>
     <script>
@@ -727,4 +765,43 @@
     </script>
     <script type="text/javascript" src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js'></script>
     <script src="{{ asset('js/movieTemplate/ticket-booking.js') }}"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+        const stripe = Stripe("{{ env('STRIPE_KEY') }}");
+        const elements = stripe.elements();
+        const card = elements.create("card");
+        card.mount("#stripe-card-element");
+
+        card.on('change', function(event) {
+            const displayError = document.getElementById('stripe-card-errors');
+            displayError.textContent = event.error ? event.error.message : '';
+        });
+
+        const form = document.getElementById('form');
+        form.addEventListener('submit', async function(event) {
+            if (document.getElementById('payment_method').value === 'stripe') {
+                event.preventDefault();
+
+                const {
+                    paymentMethod,
+                    error
+                } = await stripe.createPaymentMethod({
+                    type: 'card',
+                    card: card,
+                });
+
+                if (error) {
+                    document.getElementById('stripe-card-errors').textContent = error.message;
+                } else {
+                    let hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.name = 'stripe_payment_method';
+                    hidden.value = paymentMethod.id;
+                    form.appendChild(hidden);
+
+                    form.submit();
+                }
+            }
+        });
+    </script>
 @endpush
