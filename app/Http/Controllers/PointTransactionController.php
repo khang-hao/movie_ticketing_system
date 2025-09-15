@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Point;
 use App\Models\PointTransaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 use function PHPUnit\Framework\isEmpty;
 
@@ -37,13 +38,32 @@ class PointTransactionController extends Controller
             ->paginate(10)
             ->withQueryString();
         if ($request->ajax()) {
-            return view('admin.points._transaction_table', compact('transactions'))->render();
+            return view('points._transaction_table', compact('transactions'))->render();
         }
 
         $pointsAdded = PointTransaction::where('point_id', $point->id)->addedLast30Days()->sum('points_changed');
         $pointsDeducted = PointTransaction::where('point_id', $point->id)->deductedLast30Days()->sum('points_changed');
 
         return view('admin.points.transactions', compact('transactions', 'point', 'pointsAdded', 'pointsDeducted'));
+    }
+
+    public function edit(Request $request) {
+        $user = Auth::user();
+        $sort = $request->query('sort') ?? 'desc';
+        $sort_type = $request->query('sort_type') ?? 'created_at';
+
+        $point = Point::where('user_id', $user->id)->firstOrFail();
+
+        $transactions = PointTransaction::where('point_id', $point->id)
+            ->when($sort_type && $sort, function ($query) use ($sort_type, $sort) {
+                return $query->orderBy($sort_type, $sort);
+            }, function ($query) {
+                return $query->orderByDesc('created_at');
+            })
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('points.transactions', compact('point', 'transactions'));
     }
 
 }

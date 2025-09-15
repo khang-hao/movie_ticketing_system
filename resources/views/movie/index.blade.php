@@ -93,7 +93,7 @@
 
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script>
         $(document).ready(function() {
             $('.owl-four').owlCarousel({
@@ -214,4 +214,4 @@
             });
         });
     </script>
-@endsection
+@endpush

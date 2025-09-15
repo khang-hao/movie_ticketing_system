@@ -9,8 +9,8 @@
         <img src="image-path" alt="Your logo" title="Your logo" style="height:35px;" />
         </a> -->
             <button class="navbar-toggler collapsed" type="button" data-toggle="collapse"
-                data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                aria-expanded="false" aria-label="Toggle navigation">
+                data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
                 <!-- <span class="navbar-toggler-icon"></span> -->
                 <span class="fa icon-expand fa-bars"></span>
                 <span class="fa icon-close fa-times"></span>
@@ -29,15 +29,16 @@
                 {{-- Rewards quick actions --}}
                 @auth
                     @php
-                        $userPoints =
-                            optional(\App\Models\Point::where('user_id', auth()->id())->first())->points ?? 0;
+                        $userPoints = optional(\App\Models\Point::where('user_id', auth()->id())->first())->points ?? 0;
                     @endphp
 
                     <ul class="navbar-nav ml-lg-3">
                         <li class="nav-item d-flex align-items-center me-2">
-                            <span class="badge badge-pill badge-primary" style="font-size:.9rem;">
+                            <a href="{{ route('points.transactions') }}"
+                                class="badge badge-pill badge-primary text-decoration-none"
+                                style="font-size:.9rem; cursor:pointer;">
                                 <i class="fa fa-star mr-1"></i> {{ $userPoints }} pts
-                            </span>
+                            </a>
                         </li>
                         <li class="nav-item">
                             <a class="btn btn-sm btn-outline-primary mr-2" href="{{ route('rewards.catalog') }}">
@@ -123,8 +124,7 @@
                                     onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                     <i class="fa fa-sign-out mr-2"></i> Logout
                                 </a>
-                                <form id="logout-form" action="{{ route('logout') }}" method="POST"
-                                    class="d-none">
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                     @csrf
                                 </form>
                             </div>
