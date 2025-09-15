@@ -44,8 +44,8 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p><strong>Movie:</strong> {{ $booking->show->movie->title }}</p><br>
-                        <p><strong>Show Time:</strong> {{ $booking->show->show_time }}</p><br>
-                        <p><strong>Hall:</strong> {{ $booking->show->hall->id ?? 'N/A' }}</p><br>
+                        <p><strong>Show:</strong> #{{ $booking->show->id }} — {{  $booking->show->show_time }}</p><br>
+                        <p><strong>Hall:</strong> {{ $booking->show->hall->id ?? 'N/A' }} {{ $booking->show->hall->trashed() ? '(Disabled)' : '' }}</p><br>
                         <p><strong>Seats:</strong>
                             {{ $booking->bookingDetails->map(fn($d) => $d->seat->seat_row . str_pad($d->seat->seat_number, 2, '0', STR_PAD_LEFT))->sort()->join(', ') }}
                         </p><br>

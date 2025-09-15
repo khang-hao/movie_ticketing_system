@@ -49,7 +49,7 @@ class ShowController extends Controller
     public function create()
     {
         $movies = Movie::all();
-        $halls = Hall::all();
+        $halls = Hall::withTrashed()->get();
         return view('admin.shows.create', compact('movies', 'halls'));
     }
 
@@ -102,7 +102,7 @@ class ShowController extends Controller
     public function edit(show $show, $id)
     {
         $movies = Movie::all();
-        $halls = Hall::all();
+        $halls = Hall::withTrashed()->get();
 
         $show = show::with('movie')->find($id);
         if (!$show) {

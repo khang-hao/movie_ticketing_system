@@ -14,6 +14,8 @@ use App\Models\Point;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Services\PaymentGateway\PaymentGatewayFactory;
 
 class BookingController extends Controller
 {
@@ -77,14 +79,34 @@ class BookingController extends Controller
     public function confirm(Request $request)
     {
         $userId = Auth::id();
+
+        // ✅ Validate depending on payment method
         $request->validate([
             'selected_seats' => 'required|string',
             'total_price' => 'required|numeric',
-            'payment_method' => 'required|string',
+            'payment_method' => 'required|in:card,ewallet,online_banking',
             'show_id' => 'required|integer',
             'point_used' => 'integer',
+
+            // Card fields
+            'cardname'   => 'required_if:payment_method,card',
+            'cardnumber' => 'required_if:payment_method,card',
+            'expmonth'   => 'required_if:payment_method,card',
+            'expyear'    => 'required_if:payment_method,card',
+            'cvv'        => 'required_if:payment_method,card',
+
+            // E-Wallet fields
+            'provider'   => 'required_if:payment_method,ewallet',
+            'phone'      => 'required_if:payment_method,ewallet',
+
+            // Online banking fields
+            'bankName'      => 'required_if:payment_method,online_banking',
+            'accountNumber' => 'required_if:payment_method,online_banking',
         ]);
-        $point_used = $request['point_used'] ?? 0;
+
+        $point_used = $request->point_used ?? 0;
+
+        // ✅ Normalize seat labels
         $rawLabels = array_filter(array_map('trim', explode(',', $request->selected_seats)));
         $seatLabels = array_map(function ($s) {
             return strtoupper(str_replace(' ', '', $s));
@@ -94,13 +116,13 @@ class BookingController extends Controller
             return back()->with('error', 'No seats selected.');
         }
 
+        // ✅ Points check
         $point = Point::where('user_id', $userId)->first();
         if (!$point) {
-            return back()->withErrors('error', 'Points not found');
+            return back()->with('error', 'Points not found.');
         }
-
         if ($point_used > $point->points) {
-            return back()->withErrors('error', 'Points not enough');
+            return back()->with('error', 'Not enough points.');
         }
 
         $show = Show::findOrFail($request->show_id);
@@ -108,6 +130,7 @@ class BookingController extends Controller
 
         DB::beginTransaction();
         try {
+            // ✅ Validate seats
             $seatIds = [];
             $labelToSeatId = [];
             foreach ($seatLabels as $label) {
@@ -115,10 +138,7 @@ class BookingController extends Controller
                     throw new \Exception("Invalid seat label: {$label}");
                 }
                 $row = strtoupper($m[1]);
-                $number = ltrim($m[2], '0');
-                if ($number === '') {
-                    $number = 0;
-                }
+                $number = ltrim($m[2], '0') ?: 0;
 
                 $seatModel = Seat::where('hall_id', $hallId)
                     ->where('seat_row', $row)
@@ -134,18 +154,16 @@ class BookingController extends Controller
             }
 
             $seatIds = array_values(array_unique($seatIds));
-            $seatCount = count($seatIds);
-            if ($seatCount === 0) {
+            if (count($seatIds) === 0) {
                 throw new \Exception('No valid seats to book.');
             }
 
+            // ✅ Check conflicts
             $conflictingSeatIds = BookingDetail::whereIn('seat_id', $seatIds)
                 ->whereHas('booking', function ($q) use ($show) {
                     $q->where('show_id', $show->id)->where('status', 'confirmed');
                 })
-                ->pluck('seat_id')
-                ->unique()
-                ->toArray();
+                ->pluck('seat_id')->unique()->toArray();
 
             if (!empty($conflictingSeatIds)) {
                 $conflictingLabels = [];
@@ -157,8 +175,7 @@ class BookingController extends Controller
                 throw new \Exception('Some seats are already taken: ' . implode(', ', $conflictingLabels));
             }
 
-            $userId = Auth::id();
-
+            // ✅ Create booking
             $booking = Booking::create([
                 'user_id' => $userId,
                 'show_id' => $show->id,
@@ -166,15 +183,16 @@ class BookingController extends Controller
                 'status' => 'confirmed',
             ]);
 
+            // ✅ Deduct points if used
             if ($point_used > 0) {
                 $point->log_reason = 'Used on Booking';
                 $point->log_from_id = $booking->id;
                 $point->log_from_type = 'booking';
-
                 $point->decrement('points', $point_used);
             }
 
-            $perSeatPrice = $seatCount ? $request->total_price / $seatCount : 0;
+            // ✅ Save booked seats
+            $perSeatPrice = count($seatIds) ? $request->total_price / count($seatIds) : 0;
             foreach ($seatIds as $sid) {
                 BookingDetail::create([
                     'booking_id' => $booking->id,
@@ -183,7 +201,8 @@ class BookingController extends Controller
                 ]);
             }
 
-            Payment::create([
+            // ✅ Create payment record (pending first)
+            $payment = Payment::create([
                 'booking_id' => $booking->id,
                 'payment_method' => $request->payment_method,
                 'amount' => $request->total_price,
@@ -191,20 +210,66 @@ class BookingController extends Controller
                 'status' => 'pending',
             ]);
 
-            $point_earned = floor($request->total_price);
+            // ✅ Call payment gateway adapter
+            $gateway = PaymentGatewayFactory::create($request->payment_method);
 
+            $gatewayData = [
+                // Card
+                'cardnumber'     => $request->cardnumber,
+                'expmonth'       => $request->expmonth,
+                'expyear'        => $request->expyear,
+                'cvv'            => $request->cvv,
+
+                // E-Wallet
+                'provider'       => $request->provider,
+                'phone'          => $request->phone,
+
+                // Online Banking
+                'bankName'       => $request->bankName,
+                'accountNumber'  => $request->accountNumber,
+
+                // Common
+                'amount'         => (float) $request->total_price,
+            ];
+
+            $gatewayResponse = $gateway->pay($gatewayData);
+
+            \Log::info('Payment gateway response', [
+                'method' => $request->payment_method,
+                'response' => $gatewayResponse,
+                'booking_id' => $booking->id,
+            ]);
+
+            if (!$gatewayResponse) {
+                throw new \Exception('Payment gateway returned failure or empty response.');
+            }
+
+            // ✅ Mark payment success
+            $payment->status = 'completed';
+            $payment->payment_date = Carbon::now();
+            $payment->save();
+
+            // ✅ Award points
+            $point_earned = floor($request->total_price);
             $point->log_reason = 'Earned on Booking';
             $point->log_from_id = $booking->id;
             $point->log_from_type = 'booking';
-
             $point->increment('points', $point_earned);
 
             DB::commit();
 
-            return redirect()->route('booking.history', $booking->id)->with('success', 'Payment successfully! Your booking is confirmed.')->with('booking_id', $booking->id);
+            return redirect()->route('booking.history', $booking->id)
+                ->with('success', "Payment successful! {$gatewayResponse}")
+                ->with('booking_id', $booking->id);
         } catch (\Exception $e) {
-            dd($e);
             DB::rollBack();
+
+            \Log::error('Booking confirm failed', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'request_all' => $request->all(),
+            ]);
+
             return back()->with('error', 'Booking failed: ' . $e->getMessage());
         }
     }

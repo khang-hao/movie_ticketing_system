@@ -19,7 +19,6 @@
                     <form id="form" action="{{ route('booking.confirm') }}" method="POST">
                         @csrf
 
-                        {{-- hidden fields --}}
                         <input type="hidden" name="show_id" id="show_id_input" value="{{ $shows->first()->id ?? '' }}">
                         <input type="hidden" name="selected_seats" id="selected_seats_input">
                         <input type="hidden" name="total_price" id="total_price_input">
@@ -37,7 +36,6 @@
                             <div id="screen-select-div">
                                 <h2>Show time Selection</h2>
 
-                                {{-- Carousel of Dates --}}
                                 <div class="carousel carousel-nav"
                                     data-flickity='{"contain": true, "pageDots": false, "draggable": true }'>
                                     @php
@@ -59,7 +57,6 @@
                                     @endforeach
                                 </div>
 
-                                {{-- Time slots by cinema --}}
                                 @foreach ($groupedShows as $date => $dayShows)
                                     <ul class="time-ul time-container" id="times-day-{{ $loop->index + 1 }}"
                                         style="display:none;">
@@ -158,7 +155,6 @@
                                                 <th class="text-muted align-middle">Redeem Points</th>
                                                 <td class="text-end">
                                                     <div class="d-flex justify-content-end align-items-center gap-2">
-                                                        <!-- Input + unit -->
                                                         <div class="input-group input-group-sm" style="max-width: 140px;">
                                                             <input type="number" id="redeem-points"
                                                                 name="point_used"min="0" class="form-control text-end"
@@ -166,11 +162,9 @@
                                                             <span class="input-group-text">pts</span>
                                                         </div>
 
-                                                        <!-- User balance -->
                                                         <span id="user-points" class="badge bg-secondary">0 pts</span>
                                                     </div>
 
-                                                    <!-- RM value shown below -->
                                                     <small class="text-muted d-block mt-1">= RM <span
                                                             id="redeem-value">0.00</span></small>
                                                 </td>
@@ -186,18 +180,23 @@
                                                 <td class="text-end"><span id="summary-earned"
                                                         class="badge bg-success">0</span></td>
                                             </tr>
+
+                                            <tr>
+                                                <th class="fw-bold fs-5">Payment Method<span class="text-danger">*</span>
+                                                </th>
+                                                <td class="text-end">
+                                                    <select class="form-select" id="payment_method" name="payment_method"
+                                                        onchange="togglePaymentFields(this.value)" required>
+                                                        <option selected disabled>Choose payment…</option>
+                                                        <option value="card">Credit/Debit Card</option>
+                                                        <option value="ewallet">E-Wallet</option>
+                                                        <option value="online_banking">Online Banking</option>
+                                                    </select>
+                                                </td>
+                                            </tr>
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>
-
-                            <div class="text-center mt-4">
-                                <h5 class="fw-semibold mb-3">Payment Method</h5>
-                                <label class="d-inline-flex align-items-center">
-                                    <input type="radio" name="payment_method" value="credit_card" checked
-                                        class="me-2">
-                                    Credit Card
-                                </label>
                             </div>
 
                             <input type="button" name="next-step" class="next-step" value="Proceed to Payment"
@@ -207,86 +206,90 @@
                         </fieldset>
 
                         <fieldset>
-                            <div id="payment_div">
-                                <div class="payment-row">
-                                    <div class="col-75">
-                                        <div class="payment-container">
-                                            <div class="payment-row">
-                                                <div class="col-50">
-                                                    <h3 id="payment-h3">Payment</h3>
-                                                    <div class="payment-row payment">
-                                                        <div class="col-100 payment">
-                                                            <label for="card" class="method card">
-                                                                <div class="icon-container">
-                                                                    <i class="fa fa-cc-visa" style="color: navy"></i>
-                                                                    <i class="fa fa-cc-amex" style="color: blue"></i>
-                                                                    <i class="fa fa-cc-mastercard" style="color: red"></i>
-                                                                    <i class="fa fa-cc-discover"
-                                                                        style="color: orange"></i>
-                                                                </div>
-                                                                <div class="radio-input">
-                                                                    <input type="radio" id="card"
-                                                                        name="payment_method" value="credit_card"
-                                                                        checked />
-                                                                    Pay with Credit Card
-                                                                </div>
-                                                            </label>
-                                                        </div>
+                            <div id="payment-card-fields" class="mt-3" style="display: none;">
+                                <img src="{{ asset('images/payment/card.png') }}" alt="Credit Card" class="mb-3"
+                                    style="max-width: 500px;">
+                                <div class="payment-container">
+                                    <div class="payment-row">
+                                        <div class="col-50">
+                                            <label for="cname">Cardholder's Name</label>
+                                            <input type="text" id="cname" name="cardname"
+                                                placeholder="Firstname Lastname" />
+                                        </div>
+                                        <div class="col-50">
+                                            <label for="ccnum">Credit card number</label>
+                                            <input type="text" id="ccnum" name="cardnumber"
+                                                placeholder="xxxx-xxxx-xxxx-xxxx" />
+                                        </div>
+                                    </div>
 
-                                                        {{-- <div class="col-50 payment">
-                                                            <label for="paypal" class="method paypal">
-                                                                <div class="icon-container">
-                                                                    <i class="fa fa-paypal" style="color: navy"></i>
-                                                                </div>
-                                                                <div class="radio-input">
-                                                                    <input id="paypal" type="radio" checked>
-                                                                    Pay $30.00 with PayPal
-                                                                </div>
-                                                            </label>
-                                                        </div> --}}
+                                    <div class="payment-row">
+                                        <div class="col-50">
+                                            <label for="expmonth">Exp Month</label>
+                                            <input type="text" id="expmonth" name="expmonth" placeholder="mm" />
+                                        </div>
+                                        <div class="col-50">
+                                            <label for="expyear">Exp Year</label>
+                                            <input type="text" id="expyear" name="expyear" placeholder="yyyy" />
+                                        </div>
+                                    </div>
 
-                                                    </div>
-
-                                                    <div class="payment-row">
-                                                        <div class="col-50">
-                                                            <label for="cname">Cardholder's Name</label>
-                                                            <input type="text" id="cname" name="cardname"
-                                                                placeholder="Firstname Lastname" required />
-                                                        </div>
-                                                        <div class="col-50">
-                                                            <label for="ccnum">Credit card number</label>
-                                                            <input type="text" id="ccnum" name="cardnumber"
-                                                                placeholder="xxxx-xxxx-xxxx-xxxx" required />
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="payment-row">
-                                                        <div class="col-50">
-                                                            <div class="payment-row">
-                                                                <div class="col-50">
-                                                                    <label for="expmonth">Exp Month</label>
-                                                                    <input type="text" id="expmonth" name="expmonth"
-                                                                        placeholder="mm" required />
-                                                                </div>
-                                                                <div class="col-50">
-                                                                    <label for="expyear">Exp Year</label>
-                                                                    <input type="text" id="expyear" name="expyear"
-                                                                        placeholder="yyyy" required />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-50">
-                                                            <label for="cvv">CVV</label>
-                                                            <input type="text" id="cvv" name="cvv"
-                                                                placeholder="123" required />
-                                                        </div>
-                                                    </div>
-
-                                                </div>
-                                            </div>
+                                    <div class="payment-row">
+                                        <div class="col-50">
+                                            <label for="cvv">CVV</label>
+                                            <input type="text" id="cvv" name="cvv" placeholder="123" />
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div id="payment-ewallet-fields" class="mt-3" style="display: none;">
+                                <img src="{{ asset('images/payment/ewallet.png') }}" alt="E-Wallet" class="mb-3"
+                                    style="max-width: 500px;">
+
+                                <div class="form-group">
+                                    <label for="provider">E-Wallet Provider</label>
+                                    <select name="provider" id="provider" class="form-control">
+                                        <option value="GrabPay">GrabPay</option>
+                                        <option value="TouchNGo">Touch ‘n Go</option>
+                                        <option value="Boost">Boost</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group mt-2">
+                                    <label for="phone">Phone Number (linked to E-Wallet)</label>
+                                    <input type="text" name="phone" id="phone" class="form-control"
+                                        placeholder="e.g. 0123456789">
+                                </div>
+                            </div>
+
+                            <div id="payment-online-fields" class="mt-3" style="display: none;">
+                                <img src="{{ asset('images/payment/online_banking.png') }}" alt="Online Banking"
+                                    class="mb-3" style="max-width: 500px;">
+
+                                <div class="form-group">
+                                    <label for="bankName">Bank Name</label>
+                                    <select name="bankName" id="bankName" class="form-control">
+                                        <option value="Maybank">Maybank</option>
+                                        <option value="CIMB">CIMB</option>
+                                        <option value="PublicBank">Public Bank</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group mt-2">
+                                    <label for="accountNumber">Account Number</label>
+                                    <input type="text" name="accountNumber" id="accountNumber" class="form-control"
+                                        placeholder="e.g. 1234567890">
+                                </div>
+                            </div>
+
+
+                            <div id="payment-ewallet-fields" class="mt-3" style="display: none;">
+                                <p>Select your E-Wallet provider at payment gateway (simulated).</p>
+                            </div>
+
+                            <div id="payment-online-fields" class="mt-3" style="display: none;">
+                                <p>Select your bank at payment gateway (simulated).</p>
                             </div>
 
                             <input type="submit" class="next-step pay-btn" id="confirm-pay-btn" value="Confirm Payment"
@@ -319,14 +322,11 @@
                 const data = await response.json();
                 availablePoints = data?.data?.points || 0;
 
-                // Update badge
                 document.getElementById("user-points").textContent = availablePoints + " pts";
 
-                // Set max for input
                 const redeemInput = document.getElementById("redeem-points");
                 redeemInput.max = availablePoints;
 
-                // Prevent user from typing > max
                 redeemInput.addEventListener("input", function() {
                     if (parseInt(this.value) > availablePoints) {
                         this.value = availablePoints;
@@ -337,7 +337,6 @@
             }
         }
 
-        // Call on page load
         document.addEventListener("DOMContentLoaded", fetchUserPoints);
 
         let selectedTimeBtn = null;
@@ -357,13 +356,11 @@
         window.onload = function() {
             document.getElementById("screen-next-btn").disabled = true;
 
-            // highlight first day
             const firstDay = document.getElementById(prevDayId);
             if (firstDay) {
                 firstDay.style.background = "#df0e62";
             }
 
-            // show first day times
             const firstTimes = document.getElementById(prevTimesId);
             if (firstTimes) {
                 firstTimes.style.display = "block";
@@ -371,27 +368,21 @@
         }
 
         function timeFunction(showId, btn) {
-            // reset previous selection
             if (selectedTimeBtn) {
                 selectedTimeBtn.style.background = "rgb(243, 235, 235)";
                 selectedTimeBtn.style.color = "black";
             }
 
-            // highlight current selection
             btn.style.background = "#df0e62";
             btn.style.color = "white";
             selectedTimeBtn = btn;
 
-            // enable Continue button
             document.getElementById("screen-next-btn").disabled = false;
 
-            // set hidden show_id input
             document.getElementById('show_id_input').value = showId;
 
-            // store hall name (from button dataset)
             document.getElementById('summary-hall').setAttribute('data-hall', btn.dataset.hall);
 
-            // load seat map
             const iframe = document.getElementById('seat-sel-iframe');
             if (iframe) iframe.src = "{{ route('booking.seat') }}" + "?show_id=" + encodeURIComponent(showId);
 
@@ -399,13 +390,11 @@
         }
 
         function myFunction(id) {
-            // reset previous highlight
             const prevDay = document.getElementById(prevDayId);
             if (prevDay) {
                 prevDay.style.background = "rgb(243, 235, 235)";
             }
 
-            // highlight new date
             const newDayId = "day-" + id;
             const newDay = document.getElementById(newDayId);
             if (newDay) {
@@ -413,13 +402,11 @@
                 prevDayId = newDayId;
             }
 
-            // hide previous times
             const prevTimes = document.getElementById(prevTimesId);
             if (prevTimes) {
                 prevTimes.style.display = "none";
             }
 
-            // show new times
             const newTimesId = "times-day-" + id;
             const newTimes = document.getElementById(newTimesId);
             if (newTimes) {
@@ -429,7 +416,6 @@
         }
 
         document.addEventListener("DOMContentLoaded", function() {
-            // init flickity
             var flkty = new Flickity('.carousel', {
                 contain: true,
                 pageDots: false,
@@ -437,42 +423,65 @@
                 prevNextButtons: false
             });
 
-            // run when slide changes
             flkty.on('change', function(index) {
                 console.log('Flickity moved to cell ' + index);
 
-                // highlight correct day cell
                 const newDayId = "day-" + (index + 1);
-                myFunction(index + 1); // reuse your existing function
+                myFunction(index + 1);
             });
         });
 
         document.addEventListener("DOMContentLoaded", function() {
-            const cname = document.getElementById('cname');
-            const ccnum = document.getElementById('ccnum');
-            const expmonth = document.getElementById('expmonth');
-            const expyear = document.getElementById('expyear');
-            const cvv = document.getElementById('cvv');
+            const paymentSelect = document.getElementById('payment_method');
+            const cardFields = document.getElementById('payment-card-fields');
+            const ewalletFields = document.getElementById('payment-ewallet-fields');
+            const onlineFields = document.getElementById('payment-online-fields');
+            const proceedBtn = document.getElementById('go-to-payment-btn');
             const confirmBtn = document.getElementById('confirm-pay-btn');
 
-            function validatePaymentFields() {
-                const isValid = cname.value.trim() !== "" &&
-                    ccnum.value.trim() !== "" &&
-                    expmonth.value.trim() !== "" &&
-                    expyear.value.trim() !== "" &&
-                    cvv.value.trim() !== "";
-                // cname.value.trim() !== "" &&
-                // ccnum.value.trim().match(/^\d{13,19}$/) && // 13–19 digit card number
-                // expmonth.value.trim().match(/^(0[1-9]|1[0-2])$/) && // 01–12
-                // expyear.value.trim().match(/^\d{4}$/) &&
-                // cvv.value.trim().match(/^\d{3,4}$/);
+            proceedBtn.disabled = true;
 
-                confirmBtn.disabled = !isValid;
+            function updatePaymentFields() {
+                const method = paymentSelect.value;
+
+                cardFields.style.display = method === 'card' ? 'block' : 'none';
+                ewalletFields.style.display = method === 'ewallet' ? 'block' : 'none';
+                onlineFields.style.display = method === 'online_banking' ? 'block' : 'none';
+
+                if (method !== 'card') {
+                    ['cname', 'ccnum', 'expmonth', 'expyear', 'cvv'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) el.value = '';
+                    });
+                }
+
+                proceedBtn.disabled = !method;
+
+                validatePaymentFields();
             }
 
-            // Listen to input changes
-            [cname, ccnum, expmonth, expyear, cvv].forEach(field => {
-                field.addEventListener("input", validatePaymentFields);
+            function validatePaymentFields() {
+                const method = paymentSelect.value;
+                if (method === 'card') {
+                    const cname = document.getElementById('cname').value.trim();
+                    const ccnum = document.getElementById('ccnum').value.trim();
+                    const expmonth = document.getElementById('expmonth').value.trim();
+                    const expyear = document.getElementById('expyear').value.trim();
+                    const cvv = document.getElementById('cvv').value.trim();
+
+                    confirmBtn.disabled = !(cname && ccnum && expmonth && expyear && cvv);
+                } else if (method === 'ewallet' || method === 'online_banking') {
+                    confirmBtn.disabled = false;
+                } else {
+                    confirmBtn.disabled = true;
+                }
+            }
+
+            paymentSelect.addEventListener('change', updatePaymentFields);
+
+            ['cname', 'ccnum', 'expmonth', 'expyear', 'cvv'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', validatePaymentFields);
             });
         });
 
@@ -606,6 +615,19 @@
             document.getElementById('expmonth').value = '';
             document.getElementById('expyear').value = '';
             document.getElementById('cvv').value = '';
+        }
+
+        function togglePaymentFields(method) {
+            document.getElementById('payment-ewallet-fields').style.display = (method === 'ewallet') ? 'block' : 'none';
+            document.getElementById('payment-online-fields').style.display = (method === 'online_banking') ? 'block' :
+                'none';
+
+            // Disable irrelevant inputs so they won't get posted
+            document.querySelectorAll('#payment-ewallet-fields input, #payment-ewallet-fields select')
+                .forEach(el => el.disabled = (method !== 'ewallet'));
+
+            document.querySelectorAll('#payment-online-fields input, #payment-online-fields select')
+                .forEach(el => el.disabled = (method !== 'online_banking'));
         }
     </script>
     <script>

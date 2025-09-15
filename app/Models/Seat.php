@@ -10,7 +10,7 @@ class Seat extends Model
         'hall_id',
         'seat_row',
         'seat_number',
-        'is_available',
+        'seat_type',
     ];
 
     public function hall()

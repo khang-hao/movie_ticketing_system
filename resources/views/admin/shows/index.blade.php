@@ -4,6 +4,13 @@
 
 @section('content')
     <div class="container py-4">
+        {{-- Breadcrumbs --}}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Admin</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Shows</li>
+            </ol>
+        </nav>
 
         {{-- Header + Actions --}}
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -12,6 +19,7 @@
                 <i class="bi bi-plus-circle me-1"></i> Add Show
             </a>
         </div>
+
         {{-- Filters --}}
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-body">
@@ -37,10 +45,10 @@
                         <input type="date" name="date_to" class="form-control" value="{{ request('date_to') }}">
                     </div>
 
-              <div class="col-auto ms-auto d-flex align-items-end gap-2">
-    <button class="btn btn-outline-secondary" type="submit">Filter</button>
-    <a href="{{ route('admin.shows') }}" class="btn btn-outline-danger">Clear</a>
-</div>
+                    <div class="col-auto ms-auto d-flex align-items-end gap-2">
+                        <button class="btn btn-outline-secondary" type="submit">Filter</button>
+                        <a href="{{ route('admin.shows') }}" class="btn btn-outline-danger">Clear</a>
+                    </div>
 
                 </form>
             </div>

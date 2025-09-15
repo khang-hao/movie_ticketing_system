@@ -7,6 +7,9 @@ use App\Models\Seat;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Services\SeatDecorator\RegularSeat;
+use App\Services\SeatDecorator\VipSeatDecorator;
 
 class HallController extends Controller
 {
@@ -40,14 +43,21 @@ class HallController extends Controller
 
         foreach ($rows as $row) {
             for ($i = 1; $i <= $request->seats_per_row; $i++) {
+                $seatObj = new RegularSeat($row, $i);
+
+                // if ($row === 'A') {
+                //     $seatObj = new VipSeatDecorator($seatObj);
+                // }
+
                 Seat::create([
                     'hall_id'     => $hall->id,
                     'seat_number' => $i,
                     'seat_row'    => $row,
-                    'seat_type'   => 'regular',
+                    'seat_type'   => $seatObj->getType(),
                 ]);
             }
         }
+
 
         return redirect()->route('admin.halls')->with('success', 'Hall and seats created!');
     }
@@ -58,6 +68,18 @@ class HallController extends Controller
 
         if (!$hall) {
             return redirect()->route('admin.halls')->with('error', 'Hall not found.');
+        }
+
+        // 🔹 Decorator test
+        foreach ($hall->seats as $seat) {
+            $seatObj = new RegularSeat($seat->seat_row, $seat->seat_number);
+
+            if ($seat->seat_type === 'vip') {
+                $seatObj = new VipSeatDecorator($seatObj);
+            }
+
+            // just dump the decorated description
+            dump($seatObj->getDescription());
         }
 
         return view('admin.halls.detail', compact('hall'));

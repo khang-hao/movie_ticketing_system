@@ -103,7 +103,7 @@
                                 <p><strong>Booking:</strong> #{{ $booking->id }}</p>
                                 <p><strong>User:</strong> {{ $booking->user->name }} ({{ $booking->user->email }})</p>
                                 <p><strong>Show:</strong> {{ $booking->show->movie->title }} —
-                                <p><strong>Time:</strong>{{ $booking->show->show_time }}</p>
+                                <p><strong>Time:</strong> {{ $booking->show->show_time }}</p>
 
                                 <hr>
                                 <p><small>Old seats:</small></p>

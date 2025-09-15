@@ -29,8 +29,13 @@
                             <label class="form-label">Hall <span class="text-danger">*</span></label>
                             <select class="form-select" name="hall_id" required>
                                 @foreach ($halls as $h)
-                                    <option value="{{ $h->id }}" {{ $show->hall_id == $m->id ? 'selected' : '' }}>
-                                        Hall {{ $h->id }}</option>
+                                    <option value="{{ $h->id }}" {{ $show->hall_id == $h->id ? 'selected' : '' }}
+                                        @if ($h->trashed()) disabled @endif>
+                                        Hall {{ $h->id }}
+                                        @if ($h->trashed())
+                                            (Unavailable)
+                                        @endif
+                                    </option>
                                 @endforeach
                             </select>
                         </div>

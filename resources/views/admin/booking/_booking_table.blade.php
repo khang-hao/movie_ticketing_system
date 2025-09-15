@@ -13,8 +13,8 @@
             </thead>
             <tbody>
                 @forelse ($bookings as $booking)
-                    <tr class="table-row-link" data-href="{{ route('admin.bookings.detail', $booking->id) }}"
-                        style="cursor:pointer;">
+                    <tr class="table-row-link {{ $booking->show->hall?->trashed() ? 'table-danger' : '' }}"
+                        data-href="{{ route('admin.bookings.detail', $booking->id) }}" style="cursor:pointer;">
                         <td><span class="badge text-bg-secondary">{{ $booking->id }}</span></td>
                         <td>
                             <a href="{{ route('admin.bookings.detail', $booking->id) }}"
@@ -23,7 +23,7 @@
                             </a>
                         </td>
                         <td>{{ $booking->user->email ?? 'N/A' }}</td>
-                      
+
                         <td class="text-center">
                             <span class="badge text-bg-primary">RM {{ number_format($booking->total_price, 2) }}</span>
                         </td>
