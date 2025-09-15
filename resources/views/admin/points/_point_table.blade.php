@@ -1,3 +1,4 @@
+{{-- Author: Ng Khang Hao --}}
 <div id="point-container" data-pagination-container>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">

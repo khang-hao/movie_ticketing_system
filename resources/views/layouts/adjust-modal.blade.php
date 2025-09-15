@@ -1,3 +1,4 @@
+{{-- Author: Ng Khang Hao --}}
 <div class="modal fade" id="adjustModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <form class="modal-content" id="adjust-form">

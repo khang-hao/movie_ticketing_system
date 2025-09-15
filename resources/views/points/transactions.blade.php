@@ -1,3 +1,4 @@
+{{-- Author: Ng Khang Hao --}}
 @extends('layout')
 
 @section('title', 'My Points History')

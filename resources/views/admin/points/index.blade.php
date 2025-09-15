@@ -1,3 +1,4 @@
+{{-- Author: Ng Khang Hao --}}
 @extends('layouts.admin')
 
 @section('title', 'Reward Points')
