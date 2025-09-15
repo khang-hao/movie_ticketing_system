@@ -57,16 +57,7 @@
                         <p><strong>Booking Time:</strong> {{ $booking->created_at }}</p><br>
                     </div>
                 </div>
-            </div>
-            <div class="col-sm-6 col-lg-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <img style="width:100%; height: 450px; object-fit: contain"
-                            src="{{ asset('images/posters/' . $booking->show->movie->poster_url) }}"
-                            alt="{{ $booking->show->movie->title }}" />
-                    </div>
-                </div>
-            </div>
+            </div>          
         </div>
     </div>
 
