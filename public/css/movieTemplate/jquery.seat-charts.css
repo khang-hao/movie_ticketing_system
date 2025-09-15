@@ -71,3 +71,13 @@ li.seatCharts-legendItem {
 	margin-top: 10px;
 	line-height: 2;
 }
+
+div.seatCharts-seat.vip-seat {
+	color: gold;
+	text-decoration: overline;
+}
+
+div.seatCharts-seat.regular-seat {
+	color: white;
+	text-decoration: none;
+}

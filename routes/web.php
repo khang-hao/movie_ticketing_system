@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\MovieController as AdminMovieController;
 use App\Http\Controllers\Admin\ShowController as AdminShowController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\HallController as AdminHallController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Admin\DiscountController;
 use App\Http\Controllers\RewardClaimController;
@@ -19,7 +20,7 @@ use App\Models\DiscountCode;
 
 Route::middleware('restrict-admin')->group(function () {
     //public
-   Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
     Route::get('/movies/{id}', [MovieController::class, 'show'])->name('movies.show');
 
@@ -55,7 +56,8 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin')
     ->group(function () {
         // Admin Dashboard
-        Route::view('/', 'admin.dashboard')->name('.dashboard');
+        // Route::view('/', 'admin.dashboard')->name('.dashboard');
+        Route::get('/', [DashboardController::class, 'index'])->name('.dashboard');
         // Movies
         Route::prefix('movies')
             ->name('.movies')
@@ -109,6 +111,8 @@ Route::middleware(['auth', 'role:admin'])
                 Route::get('/create', [AdminHallController::class, 'create'])->name('.create');
                 Route::post('/', [AdminHallController::class, 'store'])->name('.store');
                 Route::get('/{id}', [AdminHallController::class, 'show'])->name('.detail');
+                Route::get('halls/{id}/edit', [AdminHallController::class, 'edit'])->name('.edit');
+                Route::put('halls/{id}', [AdminHallController::class, 'update'])->name('.update');
                 Route::delete('/{id}', [AdminHallController::class, 'destroy'])->name('.destroy');
             });
 

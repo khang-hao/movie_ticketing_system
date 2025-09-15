@@ -56,6 +56,10 @@
                                         </td>
                                         <td class="bigger">{{ $detail->seat->seat_row }}</td>
                                         <td class="bigger">{{ str_pad($detail->seat->seat_number, 2, '0', STR_PAD_LEFT) }}
+                                            <div
+                                                style="color: {{ $detail->seat->seat_type === 'vip' ? 'darkgoldenrod' : 'black' }}; font-size: 15px">
+                                                [{{ ucfirst($detail->seat->seat_type ?? 'Regular') }}]
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -84,7 +88,8 @@
                             @else
                                 <div class="alert alert-warning mt-3" role="alert">
                                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                    <strong>Warning:</strong> The hall for this booking is temporarily unavailable. Please contact support if you have any questions.
+                                    <strong>Warning:</strong> The hall for this booking is temporarily unavailable. Please
+                                    contact support if you have any questions.
                                 </div>
                             @endif
                         </div>

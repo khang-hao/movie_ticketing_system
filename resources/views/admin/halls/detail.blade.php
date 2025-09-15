@@ -53,7 +53,7 @@
         </div>
 
         <div class="row g-3 mb-3">
-            <div class="col-sm-12 col-lg-10">
+            <div class="col-sm-12 col-lg-12">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h5 class="mb-3">Seats Layout</h5>

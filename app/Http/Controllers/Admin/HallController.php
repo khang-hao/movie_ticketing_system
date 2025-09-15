@@ -45,10 +45,6 @@ class HallController extends Controller
             for ($i = 1; $i <= $request->seats_per_row; $i++) {
                 $seatObj = new RegularSeat($row, $i);
 
-                // if ($row === 'A') {
-                //     $seatObj = new VipSeatDecorator($seatObj);
-                // }
-
                 Seat::create([
                     'hall_id'     => $hall->id,
                     'seat_number' => $i,
@@ -70,19 +66,36 @@ class HallController extends Controller
             return redirect()->route('admin.halls')->with('error', 'Hall not found.');
         }
 
-        // 🔹 Decorator test
-        foreach ($hall->seats as $seat) {
-            $seatObj = new RegularSeat($seat->seat_row, $seat->seat_number);
+        return view('admin.halls.detail', compact('hall'));
+    }
 
-            if ($seat->seat_type === 'vip') {
-                $seatObj = new VipSeatDecorator($seatObj);
+    public function edit($id)
+    {
+        $hall = Hall::with('seats')->findOrFail($id);
+        return view('admin.halls.edit', compact('hall'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $hall = Hall::with('seats')->findOrFail($id);
+
+        foreach ($request->input('seats', []) as $seatId => $type) {
+            $seat = $hall->seats->find($seatId);
+
+            if ($seat) {
+                $seatObj = new RegularSeat($seat->seat_row, $seat->seat_number);
+
+                if ($type === 'vip') {
+                    $seatObj = new VipSeatDecorator($seatObj);
+                }
+
+                $seat->update([
+                    'seat_type' => $seatObj->getType(),
+                ]);
             }
-
-            // just dump the decorated description
-            dump($seatObj->getDescription());
         }
 
-        return view('admin.halls.detail', compact('hall'));
+        return redirect()->route('admin.halls')->with('success', 'Hall seats updated successfully!');
     }
 
     public function destroy($id)

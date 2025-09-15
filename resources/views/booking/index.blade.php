@@ -283,15 +283,6 @@
                                 </div>
                             </div>
 
-
-                            <div id="payment-ewallet-fields" class="mt-3" style="display: none;">
-                                <p>Select your E-Wallet provider at payment gateway (simulated).</p>
-                            </div>
-
-                            <div id="payment-online-fields" class="mt-3" style="display: none;">
-                                <p>Select your bank at payment gateway (simulated).</p>
-                            </div>
-
                             <input type="submit" class="next-step pay-btn" id="confirm-pay-btn" value="Confirm Payment"
                                 disabled />
                             <input type="button" name="previous-step" class="previous-step cancel-pay-btn"

@@ -20,7 +20,11 @@
                         <td>{{ $hall->total_seats }}</td>
                         <td class="text-end">
                             <a href="{{ route('admin.halls.detail', $hall->id) }}" class="btn btn-sm btn-outline-info">
-                                <i class="bi bi-eye"></i>
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            <a href="{{ route('admin.halls.edit', $hall->id) }}"
+                                class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Seat
                             </a>
                             <form action="{{ route('admin.halls.destroy', $hall->id) }}" method="POST"
                                 style="display:inline;">

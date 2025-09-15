@@ -80,33 +80,25 @@ class BookingController extends Controller
     {
         $userId = Auth::id();
 
-        // ✅ Validate depending on payment method
         $request->validate([
             'selected_seats' => 'required|string',
             'total_price' => 'required|numeric',
             'payment_method' => 'required|in:card,ewallet,online_banking',
             'show_id' => 'required|integer',
             'point_used' => 'integer',
-
-            // Card fields
             'cardname'   => 'required_if:payment_method,card',
             'cardnumber' => 'required_if:payment_method,card',
             'expmonth'   => 'required_if:payment_method,card',
             'expyear'    => 'required_if:payment_method,card',
             'cvv'        => 'required_if:payment_method,card',
-
-            // E-Wallet fields
             'provider'   => 'required_if:payment_method,ewallet',
             'phone'      => 'required_if:payment_method,ewallet',
-
-            // Online banking fields
             'bankName'      => 'required_if:payment_method,online_banking',
             'accountNumber' => 'required_if:payment_method,online_banking',
         ]);
 
         $point_used = $request->point_used ?? 0;
 
-        // ✅ Normalize seat labels
         $rawLabels = array_filter(array_map('trim', explode(',', $request->selected_seats)));
         $seatLabels = array_map(function ($s) {
             return strtoupper(str_replace(' ', '', $s));
@@ -116,7 +108,6 @@ class BookingController extends Controller
             return back()->with('error', 'No seats selected.');
         }
 
-        // ✅ Points check
         $point = Point::where('user_id', $userId)->first();
         if (!$point) {
             return back()->with('error', 'Points not found.');
@@ -130,7 +121,6 @@ class BookingController extends Controller
 
         DB::beginTransaction();
         try {
-            // ✅ Validate seats
             $seatIds = [];
             $labelToSeatId = [];
             foreach ($seatLabels as $label) {
@@ -158,7 +148,6 @@ class BookingController extends Controller
                 throw new \Exception('No valid seats to book.');
             }
 
-            // ✅ Check conflicts
             $conflictingSeatIds = BookingDetail::whereIn('seat_id', $seatIds)
                 ->whereHas('booking', function ($q) use ($show) {
                     $q->where('show_id', $show->id)->where('status', 'confirmed');
@@ -175,7 +164,6 @@ class BookingController extends Controller
                 throw new \Exception('Some seats are already taken: ' . implode(', ', $conflictingLabels));
             }
 
-            // ✅ Create booking
             $booking = Booking::create([
                 'user_id' => $userId,
                 'show_id' => $show->id,
@@ -183,7 +171,6 @@ class BookingController extends Controller
                 'status' => 'confirmed',
             ]);
 
-            // ✅ Deduct points if used
             if ($point_used > 0) {
                 $point->log_reason = 'Used on Booking';
                 $point->log_from_id = $booking->id;
@@ -191,7 +178,6 @@ class BookingController extends Controller
                 $point->decrement('points', $point_used);
             }
 
-            // ✅ Save booked seats
             $perSeatPrice = count($seatIds) ? $request->total_price / count($seatIds) : 0;
             foreach ($seatIds as $sid) {
                 BookingDetail::create([
@@ -201,7 +187,6 @@ class BookingController extends Controller
                 ]);
             }
 
-            // ✅ Create payment record (pending first)
             $payment = Payment::create([
                 'booking_id' => $booking->id,
                 'payment_method' => $request->payment_method,
@@ -210,25 +195,20 @@ class BookingController extends Controller
                 'status' => 'pending',
             ]);
 
-            // ✅ Call payment gateway adapter
             $gateway = PaymentGatewayFactory::create($request->payment_method);
 
             $gatewayData = [
-                // Card
                 'cardnumber'     => $request->cardnumber,
                 'expmonth'       => $request->expmonth,
                 'expyear'        => $request->expyear,
                 'cvv'            => $request->cvv,
 
-                // E-Wallet
                 'provider'       => $request->provider,
                 'phone'          => $request->phone,
 
-                // Online Banking
                 'bankName'       => $request->bankName,
                 'accountNumber'  => $request->accountNumber,
 
-                // Common
                 'amount'         => (float) $request->total_price,
             ];
 
@@ -244,12 +224,10 @@ class BookingController extends Controller
                 throw new \Exception('Payment gateway returned failure or empty response.');
             }
 
-            // ✅ Mark payment success
             $payment->status = 'completed';
             $payment->payment_date = Carbon::now();
             $payment->save();
 
-            // ✅ Award points
             $point_earned = floor($request->total_price);
             $point->log_reason = 'Earned on Booking';
             $point->log_from_id = $booking->id;
